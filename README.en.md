@@ -4,28 +4,28 @@
 
 # GardendlessLoader
 
-**Play PvZ2 Gardendless on phones and tablets — natively from local files, no server needed**
+**Play PvZ2 Gardendless locally on phones and tablets — import once and play, no server needed**
 
 Android · iOS / iPadOS · HarmonyOS
 
 [![GitHub Release](https://img.shields.io/github/v/release/Dey410/GardendlessLoader?include_prereleases&sort=semver&style=flat-square&color=22c55e)](https://github.com/Dey410/GardendlessLoader/releases)
-[![Build Artifacts](https://github.com/Dey410/GardendlessLoader/actions/workflows/build-mobile.yml/badge.svg)](https://github.com/Dey410/GardendlessLoader/actions/workflows/build-mobile.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/Dey410/GardendlessLoader/build-mobile.yml?branch=main&style=flat-square&label=build)](https://github.com/Dey410/GardendlessLoader/actions/workflows/build-mobile.yml?query=branch%3Amain)
 [![Commit Activity](https://img.shields.io/github/commit-activity/m/Dey410/GardendlessLoader?style=flat-square)](https://github.com/Dey410/GardendlessLoader/commits/main)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](LICENSE)
 
-[**Download**](https://github.com/Dey410/GardendlessLoader/releases) · [Screenshots](#screenshots) · [Quick Start](#quick-start) · [Guide](#guide) · [FAQ](#faq) · [Report an Issue](https://github.com/Dey410/GardendlessLoader/issues)
+[**Download**](https://github.com/Dey410/GardendlessLoader/releases) · [Screenshots](#screenshots) · [Quick Start](#quick-start) · [Guide](#guide) · [FAQ](#faq) · [Report an Issue](#reporting-issues)
 
 [简体中文](README.md) · **English**
 
 <br>
 
-<img src="docs/images/hero-en.webp" width="100%" alt="GardendlessLoader multi-device showcase: iPad Pro Play screen alongside iPhone 18 Pro Settings and Lunar New Year festival theme">
+<img src="docs/images/hero-en.webp" width="100%" alt="GardendlessLoader on iPad and iPhone: Play page, Settings, and the Lunar New Year theme">
 
 </div>
 
 ---
 
-[PvZ2 Gardendless](https://github.com/Gzh0821/pvzge_web) is a rewrite of *Plants vs. Zombies 2* built entirely with web technologies and the Cocos engine. **GardendlessLoader** brings it seamlessly to mobile devices: import a game resource ZIP and run the game straight from local files inside each platform's native WebView (Android WebView / Apple WKWebView / HarmonyOS ArkWeb) — with no local HTTP server to run and no browser tab to keep open.
+[PvZ2 Gardendless](https://github.com/Gzh0821/pvzge_web) is a rewrite of *Plants vs. Zombies 2* built with web technologies and the Cocos engine. GardendlessLoader runs it locally on mobile devices: import a resource ZIP and the game loads straight from local files inside the system WebView (Android WebView / WKWebView / ArkWeb), with no local HTTP server and no browser tab.
 
 ## Highlights
 
@@ -33,28 +33,28 @@ Android · iOS / iPadOS · HarmonyOS
 <tr>
 <td width="50%" valign="top">
 
-**⚡ Runs Natively on All 3 Platforms**<br>
-Uses Android WebView, Apple WKWebView, and HarmonyOS ArkWeb to load local game resources directly with zero local HTTP server overhead.
+**⚡ Native on All Three Platforms**<br>
+Android, iOS / iPadOS, and HarmonyOS load game files directly from local storage, without an HTTP server.
 
 </td>
 <td width="50%" valign="top">
 
-**🛡️ A/B Slots & Delta Updates**<br>
-New packages stage into an idle slot and swap atomically only after full validation and self-checks. Supports tiny **delta resource packages** for fast, low-data updates.
+**🛡️ Safe Updates**<br>
+A/B slots: new resources switch in only after validation and a self-check, so a failure never touches the current version. Small delta packages supported.
 
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 
-**👆 Native Touch & 🎮 Controllers + Haptics**<br>
-Features experimental one-finger **Native Gestures** (drag-to-plant, finger-clear lift, Zen Garden pinch-zoom), full **Bluetooth controller** support (including Rhythm, Air Raid & launcher UI), and haptic effects.
+**👆 Touch & Controllers**<br>
+Experimental one-finger Native Gestures (drag to plant, pinch to zoom the Zen Garden), Bluetooth controllers, and haptics.
 
 </td>
 <td width="50%" valign="top">
 
-**🧩 Full GP-Next Mod Ecosystem**<br>
-Supports standard and GP-Next builds (adapted through 0.16.27), in-game Mod / patch / music pack installation, JS Modding, and `pvzge://` deep links from the GP-Next website.
+**🧩 GP-Next Mods**<br>
+Install Mods, patches, and music packs in the game, use JS Modding, and open GP-Next website links straight in the game.
 
 </td>
 </tr>
@@ -62,13 +62,13 @@ Supports standard and GP-Next builds (adapted through 0.16.27), in-game Mod / pa
 <td width="50%" valign="top">
 
 **🎛️ Tunable Display & Performance**<br>
-Adjust `100%` / `75%` / `50%` render resolution and screen fit, plus Quick Launch, Auto Collect Sun, auto-pause on app switch, and one-tap lower-resolution crash recovery.
+`100%` / `75%` / `50%` render resolution and three screen-fit modes; after a crash, relaunch at a lower resolution in one tap.
 
 </td>
 <td width="50%" valign="top">
 
-**🎨 Festival Calendar & 17 Collectible Themes**<br>
-Reads the imported game's own event calendar for automatic festival theming (Lunar New Year, Halloween, Feastivus & more), plus 5 unlockable milestone themes and Version Rings.
+**🎨 Festival & Milestone Themes**<br>
+Follows the game's event calendar for automatic festival themes; 17 themes to collect (12 festival + 5 milestone).
 
 </td>
 </tr>
@@ -79,36 +79,35 @@ Reads the imported game's own event calendar for automatic festival theming (Lun
 <table>
 <tr>
 <td width="50%" align="center" valign="top">
-<img src="docs/images/preview-phone-en.webp" width="100%" alt="Landscape phone Play screen on iPhone 18 Pro">
+<img src="docs/images/preview-phone-en.webp" width="100%" alt="Play page on a phone in landscape">
 <br>
-<b>Landscape Phone Launcher</b><br>
-<sub>Dynamic Island & cutout-aware sidebar, play time journal, and one-tap launch</sub>
+<b>Phone in Landscape</b><br>
+<sub>Clears the Dynamic Island and cutouts, shows play time</sub>
 </td>
 <td width="50%" align="center" valign="top">
-<img src="docs/images/preview-resources-en.webp" width="100%" alt="Resources page with A/B slot status and Version Rings on iPad Pro">
+<img src="docs/images/preview-resources-en.webp" width="100%" alt="Resources page with A/B slot status and Version rings">
 <br>
-<b>Resources & Version Rings</b><br>
-<sub>A/B slot inspection, GP-Next verification, import history rings, and full/delta ZIP updates</sub>
+<b>Resources</b><br>
+<sub>A/B slot status, GP-Next check, and Version rings</sub>
 </td>
 </tr>
 <tr>
 <td width="50%" align="center" valign="top">
-<img src="docs/images/preview-settings-en.webp" width="100%" alt="Two-column Game and Launcher Settings on iPad Pro">
+<img src="docs/images/preview-settings-en.webp" width="100%" alt="Two-column Game and Launcher settings">
 <br>
-<b>Two-Column Game & Launcher Settings</b><br>
-<sub>Render resolution, screen fit, experimental native gestures, haptics, and launch assists</sub>
+<b>Two-Column Settings</b><br>
+<sub>Game and launcher settings on one screen</sub>
 </td>
 <td width="50%" align="center" valign="top">
-<img src="docs/images/preview-themes-en.webp" width="100%" alt="Light mode Settings on iPad Pro and Lunar New Year festival theme on iPhone 18 Pro">
+<img src="docs/images/preview-themes-en.webp" width="100%" alt="Light-mode Settings and the Lunar New Year theme">
 <br>
-<b>Light/Dark & Festival / Milestone Themes</b><br>
-<sub>Switch brightness modes, wear 12 automatic festival themes, and unlock 5 achievement themes</sub>
+<b>Light/Dark & Themes</b><br>
+<sub>Light mode and the Lunar New Year festival theme</sub>
 </td>
 </tr>
 </table>
 
-> [!NOTE]
-> All device showcase images are composited directly from real rendered screens of GardendlessLoader v0.9.1 with no fabricated UI controls.
+<p align="center"><sub>Screens from v0.9.1; device frames and sample data are for illustration.</sub></p>
 
 ## Quick Start
 
@@ -116,132 +115,130 @@ Reads the imported game's own event calendar for automatic festival theming (Lun
 
 Download the package for your platform from [GitHub Releases](https://github.com/Dey410/GardendlessLoader/releases):
 
-| Platform | Package | Requirements | Installation |
+| Platform | Package | Requirements | Notes |
 | --- | :---: | --- | --- |
-| **Android** | `.apk` | Android 7.0+ (WebView Chromium 100+) | Install directly; you may need to allow installing unknown apps |
-| **iOS / iPadOS** | `.ipa` | iOS / iPadOS 15.0+ | Unsigned; sign with a sideloading tool such as AltStore / SideStore or your own Apple developer certificate |
-| **HarmonyOS** | `.hap` | HarmonyOS 5.0+ | Unsigned; sign it yourself before installing |
+| **Android** | `.apk` | Android 7.0+, WebView Chromium 100+ | Install directly; you may need to allow unknown apps |
+| **iOS / iPadOS** | `.ipa` | 15.0+ | Unsigned; sign with AltStore / SideStore or your own certificate |
+| **HarmonyOS** | `.hap` | 5.0+ | Unsigned; sign with your own Huawei developer certificate |
 
-> Want to test unreleased builds? Open any successful run in [GitHub Actions](https://github.com/Dey410/GardendlessLoader/actions/workflows/build-mobile.yml) to download the latest artifacts for all three platforms.
+> Want a development build? Successful [`main` builds](https://github.com/Dey410/GardendlessLoader/actions/workflows/build-mobile.yml?query=branch%3Amain+is%3Asuccess) carry artifacts for all three platforms (GitHub sign-in required).
 
 ### 2. Get the Game Resources
 
-The loader ships without any game files. Grab a resource ZIP from one of these sources:
+The loader ships without game files; download a ZIP from one of these sources. A **mobile-optimized package** is recommended: its textures and audio are tuned for phones, it uses less memory, and later updates can use small delta packages.
 
-| Source | Contents | How to Get It |
+| Source | Contents | Download |
 | --- | --- | --- |
-| **Quark Cloud Drive** (recommended) | Mobile-optimized full packages + small delta update packages | [Open link](https://pan.quark.cn/s/c3da839ca8b1?pwd=qLBU), code `qLBU` |
-| **extract-pvzge-gpnext** | Automated GP-Next mobile-optimized builds (including deltas) | Run GitHub Actions in [that repository](https://github.com/Dey410/extract-pvzge-gpnext) |
-| **Upstream Original** | Official web resources | In the [PvZ2 Gardendless repo](https://github.com/Gzh0821/pvzge_web), select `Code` → `Download ZIP` |
+| **GitHub Releases** (recommended) | Mobile-optimized packages + deltas, built by [extract-pvzge-gpnext](https://github.com/Dey410/extract-pvzge-gpnext) | [Latest release](https://github.com/Dey410/extract-pvzge-gpnext/releases/latest) |
+| **Quark Cloud Drive** | Mobile-optimized packages + deltas (mainly for users in China) | [Open link](https://pan.quark.cn/s/c3da839ca8b1?pwd=qLBU), code `qLBU` |
+| **Upstream original** | Official web resources, not mobile-optimized | In the [PvZ2 Gardendless repo](https://github.com/Gzh0821/pvzge_web), select `Code` → `Download ZIP` |
 
 > [!NOTE]
-> The cloud drive copies are uploaded by the loader author, are unaffiliated with PvZ2 Gardendless, and may trail upstream slightly. Feel free to remind the author on [Bilibili](https://space.bilibili.com/523667580) if an update is overdue. Cloud drive downloads may earn the author a small referral reward that helps support ongoing development.
+> The cloud drive copies are uploaded by the loader author, are unaffiliated with PvZ2 Gardendless, and may trail upstream slightly. Cloud drive downloads may earn the author a small referral reward that supports development.
 
 ### 3. Import and Play
 
-1. Open **GardendlessLoader** (a brief welcome guide appears on first launch), go to **Resources**, and tap **Select ZIP to import**.
-2. Wait for the four steps — **Read → Extract → Validate → Self-check** — to finish (you can also open or share a ZIP straight from a file manager or chat app).
-3. Switch to **Play** and tap **Start Game**. 🌻
+1. On **Resources**, tap **Select ZIP to import**, or open / share a ZIP with GardendlessLoader from a file manager or chat app.
+2. Wait for **Read → Extract → Validate → Self-check** to finish.
+3. Go to **Play** and tap **Start Game**. 🌻
 
 > [!TIP]
-> **Save bandwidth on updates**: When you are already on an indexed mobile-optimized package, updating to the next release only requires downloading a tiny **delta package** (~4% of a full package) and importing it through the same ZIP button.
+> **Update with delta packages**: a full package is about 600 MB, while a delta is usually 10–30 MB; import it on **Resources** like any ZIP. The version after `from-` in the delta's file name must match the current version shown on **Resources**. If you skipped releases, import the deltas in order or use a full package.
 
 ## Guide
 
-### Game Settings Overview
+### Game Settings
 
-Configure these in **Settings → Game** (grouped under **Display**, **Controls**, and **Launch & assists**); changes take effect on the next launch:
+Adjust these in **Settings → Game**; changes apply the next time the game starts:
 
-| Group | Option | What It Does |
-| --- | --- | --- |
-| **Display** | **Render resolution** | Renders at `100%` / `75%` / `50%` of native resolution; lower saves GPU memory and battery at the cost of sharpness |
-| **Display** | **Screen fit** | **Balanced** (default) slightly crops to shrink bars; **Show all** keeps 100% of the frame; **Stretch** fills the screen |
-| **Display** | **Watermark** | Toggles the loader label in a corner of the game |
-| **Controls** | **Gestures (experimental)** | **Simulated** (default mouse mapping) or **Native** (one-finger mobile drag-and-drop) |
-| **Controls** | **Haptic effects** | Vibrates the device (or controller when connected) on explosions, huge waves, plant food, rhythm hits, and more |
-| **Launch & assists** | **Quick launch** | Skips the launcher and opens the game directly on app start |
-| **Launch & assists** | **Auto Collect Sun** | Presses `A` roughly every 3 seconds during play; skipped while paused, backgrounded, or typing |
+| Option | What It Does |
+| --- | --- |
+| **Render resolution** | `100%` / `75%` / `50%` of native resolution; lower saves GPU memory and battery but looks softer |
+| **Screen fit** | **Balanced** (default) trims a little for smaller bars; **Show all** keeps the whole picture; **Stretch** fills the screen and may distort |
+| **Watermark** | Shows the loader name in a corner of the game |
+| **Gestures (experimental)** | **Simulated** (default, mouse mapping) or **Native** (one-finger drag and drop, see below) |
+| **Haptic effects** | Vibrates on explosions, huge waves, plant food, and more; uses the controller when one is connected |
+| **Quick launch** | Opens the game on app start; tap the X at the bottom left of the game to return |
+| **Auto Collect Sun** | Presses `A` about every 3 seconds in a level; skipped while paused, in the background, or typing |
 
 <details>
-<summary><b>👆 Touch Controls (Simulated & Experimental Native Mode)</b></summary>
+<summary><b>👆 Touch Controls</b></summary>
 
 <br>
 
-**Default Mode (Simulated Mouse)**
+**Simulated mode (default)**
 
 | Gesture | Action |
 | --- | --- |
 | One-finger tap / drag | Left click / drag |
-| Two-finger tap | Right click at the midpoint between your fingers |
+| Two-finger tap | Right click at the midpoint |
 | Two-finger swipe | Mouse wheel |
 | Three or more fingers | Cancels the current touch |
-| Physical keyboard & mouse | Handled natively by the system WebView |
 
-**Experimental "Native" Mode** (enable in **Settings → Game → Gestures (experimental)** for one-finger mobile play):
+A physical keyboard and mouse work as usual.
 
-- **Drag & drop**: Drop seed packets, shovel, plant food, sandbox zombie cards, decoding cards, and Zen Garden gloves/tools directly onto tiles; unused drags return automatically.
-- **Finger-clear lift**: While dragging onto the lawn, the plant in hand and target tile ride above your finger so nothing is hidden, landing exactly on the previewed tile.
-- **Natural scrolling & panning**: Scroll lists and in-game settings with one finger, or pan the Zen Garden empty-handed; dragging volume sliders never scrolls the list underneath.
-- **Sandbox gestures**: Swipe across the seed bank, zombie cards, or armor icon to cycle; tap a row in sandbox settings to run its shortcut, and tap outside to close.
-- **Long-press shortcuts**:
-  - Long-press a custom deck to edit it; long-press a filled decoding slot to clear it; in sandbox, long-press a plant empty-handed to select it in the seed bank.
-  - In sandbox, long-press a seed packet, shovel, plant food, or zombie card for its `Ctrl` shortcut (fill the lawn, clear all plants, feed all plants, or defeat all zombies).
-  - In the Zen Garden, long-press any plant or empty ground to fulfill all plant needs on the page (like pressing `A`); pinch with two fingers to zoom.
-- **Tactile feedback**: Subtle taps on card drops, active long-presses, and sandbox swipe ticks, respecting system haptics settings.
+**Native mode (experimental)**: choose **Native** under **Settings → Game → Gestures (experimental)** to play with one finger:
+
+- **Drag & drop**: drop seed packets, the shovel, plant food, sandbox zombie cards, decoding cards, and Zen Garden tools where you want them; misplaced drags return automatically.
+- **Nothing hidden under your finger**: while dragging onto the lawn, the plant and target tile float above your finger and land on the tile shown.
+- **Scroll & zoom**: scroll lists and in-game settings with one finger; pan the Zen Garden empty-handed and pinch to zoom.
+- **Long press**: edit a custom deck; clear a filled decoding slot; in the Zen Garden, fulfill every plant's needs on the page (like pressing `A`).
+- **Sandbox**: swipe across the seed bank, zombie cards, or armor icon to cycle; long-press a plant empty-handed to select its card; long-press a seed packet, shovel, plant food, or zombie card for its `Ctrl` shortcut (fill the lawn, clear all plants, feed all plants, defeat all zombies); tap a row in sandbox settings to run its shortcut.
+- Card drops, long presses, and sandbox swipes give light haptic feedback, following system settings.
 
 </details>
 
 <details>
-<summary><b>🎮 Bluetooth Game Controllers (Levels / Rhythm / Air Raid / Launcher)</b></summary>
+<summary><b>🎮 Bluetooth Controllers</b></summary>
 
 <br>
 
-Connect a Bluetooth controller and press any button or move a stick to bring up the cursor and on-screen button hint bar; touching the screen or using a mouse hides the cursor automatically.
+Press any button or move a stick to show the cursor and button hints; touching the screen or moving a mouse hides the cursor.
 
 | Control | Action |
 | --- | --- |
-| Left stick / D-pad | Move cursor (D-pad for fine adjustment) |
+| Left stick / D-pad | Move cursor (D-pad for fine moves) |
 | `A` / `B` | Left click (hold to drag) / Right click |
 | Right stick | Mouse wheel |
-| `X` / `Y` | Pick up shovel / plant food in a level |
-| `LB` / `RB` | Cycle to previous / next available seed packet |
-| `Start` | Pause in a level |
+| `X` / `Y` | Pick up shovel / plant food |
+| `LB` / `RB` | Previous / next available seed packet |
+| `Start` | Pause |
 
-> `X`, `Y`, `LB`, `RB`, and `Start` follow your in-game key bindings. Use touch for web panels such as GP-Next.
+`X`, `Y`, `LB`, `RB`, and `Start` follow your in-game key bindings. Use touch for web panels such as GP-Next.
 
-- **Rhythm levels**: The five lanes top-to-bottom map to `LB / RB`, `D-pad Up / Y`, `D-pad Left-Right / X / B`, `D-pad Down / A`, and `LT / RT`, playable with either hand; holding holds that lane and `Start` still pauses.
-- **Air Raid**: Stick and D-pad steer the plane directly with the cursor hidden; press `B` to toggle between pointer steering and `W/A/S/D` key steering.
-- **Launcher UI**: D-pad or left stick moves focus between buttons, `A` activates, and `B` closes dialogs (left stick on HarmonyOS requires API 15 / 5.0.3+; earlier versions use the D-pad).
+- **Rhythm levels**: the five lanes, top to bottom, map to `LB / RB`, `D-pad Up / Y`, `D-pad Left-Right / X / B`, `D-pad Down / A`, and `LT / RT`; holding a button holds that lane.
+- **Air Raid**: sticks and D-pad steer the plane directly; press `B` to switch between pointer steering and `W/A/S/D` steering.
+- **Launcher**: D-pad or left stick moves focus, `A` activates, `B` closes dialogs (the left stick on HarmonyOS needs API 15 / 5.0.3+).
 
 </details>
 
 <details>
-<summary><b>🧩 GP-Next Mods, Website Deep Links & Delta Packages</b></summary>
+<summary><b>🧩 GP-Next & Mods</b></summary>
 
 <br>
 
-- **In-game file operations**: Save import/export, patches, Mods, and music packs all run inside the game via the native system file picker.
-- **GP-Next website links (v0.9.1+)**: Clicking `pvzge://` links on the GP-Next website (Nest one-click Mod install, Daily Level, or GitHub levels) opens them directly inside the game.
-- **Mods & patches**: Install ZIP Mods from GP-Next's Mods page. Once the Mod platform is enabled, the patch folder accepts single-file JSON/JSON5 patches. Wrapped ZIP patch packs with `pack.json` inside a single outer folder are unwrapped automatically, ignoring `.DS_Store` and `__MACOSX`.
-- **Independent JS Modding toggle**: Managed solely inside GP-Next and preserved across loader upgrades.
-- **Cloud saves note**: GP-Next cloud saves are **not yet supported**; export a manual save backup inside the game before updating resources or the loader.
+- Save import/export, patches, Mods, and music packs all run inside the game through the system file picker.
+- `pvzge://` links on the GP-Next website (Nest one-click Mod install, Daily Level, GitHub levels) open the loader and go straight into the game.
+- Install ZIP Mods from GP-Next's Mods page; the patch folder accepts single-file JSON / JSON5 patches only.
+- The JS Modding toggle is managed by GP-Next and survives loader upgrades.
+- GP-Next cloud saves are not supported yet; export a save in the game before updating resources or the loader.
 
 > [!WARNING]
-> JS Mods execute code inside the game. Only install Mods from sources you trust.
+> JS Mods run code inside the game. Only install Mods from sources you trust.
 
 </details>
 
 <details>
-<summary><b>💡 Extra Tips (Festival Themes, Shortcuts, Auto-Pause)</b></summary>
+<summary><b>💡 More Tips</b></summary>
 
 <br>
 
-- **Save backup reminder**: Before replacing resources, the confirmation dialog shows when you last exported a save inside the loader and offers **Export in the game first**.
-- **Open from another app**: Open or share a ZIP with GardendlessLoader from a file manager or messenger; ZIPs received mid-game queue cleanly until you return to the launcher.
-- **Home-screen shortcuts**: Long-press the app icon to jump straight to **Start Game** or **Import Resources**.
-- **Return to launcher**: System Back on Android/HarmonyOS, swipe right from the left edge on iOS, or tap the in-game quit button.
-- **Auto-pause on leave**: Switching apps, answering a call, or locking the screen opens the game's pause menu so zombies wait for you.
-- **Festivals & 17 collectible themes**: The launcher reads the imported game's event calendar offline (including Lunar New Year on the lunar calendar). Opening the app during an event unlocks its festival theme permanently (12 total), alongside 5 milestone themes (10 / 50 / 100 total play hours, a 2-hour single session, and importing 5 distinct game versions). Tap any locked swatch under **Settings → Launcher → Appearance & language → Theme** to inspect unlock progress.
+- **Festival & milestone themes**: the launcher reads the game's event calendar offline (Lunar New Year follows the lunar calendar). With the theme set to **Auto** (default), it switches during festivals, and opening the launcher during a festival unlocks that theme for good. Milestone themes unlock at 10 / 50 / 100 total play hours, a 2-hour single session, and 5 different imported game versions; tap a locked swatch under **Settings → Launcher → Appearance & language → Theme** to see your progress.
+- **Back up before updating**: the update confirmation shows when you last exported a save and offers **Export in the game first**.
+- **Home-screen shortcuts**: long-press the app icon for **Start Game** or **Import Resources**.
+- **Return to the launcher**: system Back on Android / HarmonyOS, swipe right from the left edge on iOS, or tap the X at the bottom left of the game.
+- **Auto-pause**: leaving the app, taking a call, or locking the screen mid-level opens the pause menu.
+- **ZIPs received mid-game**: you'll be asked to import them when you return to the launcher.
 
 </details>
 
@@ -252,43 +249,36 @@ Connect a Bluetooth controller and press any button or move a stick to bring up 
 
 <br>
 
-This repository contains no signing certificates or private keys, so published `.ipa` and `.hap` releases are unsigned. On iOS, sign with AltStore / SideStore or your own Apple developer certificate (free Apple IDs require re-signing every 7 days). See the [deployment guide](docs/deployment.md) for signing and packaging steps.
+This repository contains no signing certificates, so the published `.ipa` and `.hap` are unsigned. On iOS, sign with AltStore / SideStore or your own Apple developer certificate (free Apple IDs need re-signing every 7 days). On HarmonyOS, sign with your own Huawei developer certificate before installing.
 
 </details>
 
 <details>
-<summary><b>Will updating resources wipe my save or Mods?</b></summary>
+<summary><b>Will updating resources or reinstalling the loader lose my save?</b></summary>
 
 <br>
 
-No. Saves live inside the game, and patches/Mods live outside the A/B slots, so resource updates never delete them. Because a newer game version could alter save formats, exporting a save backup in-game before updating is still strongly recommended.
+Updating resources won't: saves, patches, and Mods all live outside the resource slots. A newer game version may still change the save format, so export a save in the game before updating.
+
+**Uninstalling the loader deletes all of its data, saves included.** On iOS, if switching signing tools or certificates changes the Bundle ID, the system treats it as a new app and your old save doesn't carry over. Export your save before uninstalling or re-signing.
 
 </details>
 
 <details>
-<summary><b>The game stutters, runs hot, or crashes. What should I do?</b></summary>
+<summary><b>The game stutters, runs hot, or crashes.</b></summary>
 
 <br>
 
-Lower **Render resolution** to `75%` or `50%` under **Settings → Game → Display** to significantly cut GPU memory use. After a crash, the **Play** page explains what happened and offers a one-tap button to lower resolution and relaunch. Using a mobile-optimized package (with lighter textures and audio) also helps substantially.
+Lower **Render resolution** to `75%` or `50%` under **Settings → Game**, and use a mobile-optimized package. After an unexpected exit, the **Play** page explains what happened and offers to relaunch at a lower resolution.
 
 </details>
 
 <details>
-<summary><b>There are black bars or cropped edges.</b></summary>
+<summary><b>Images don't show on some HarmonyOS devices.</b></summary>
 
 <br>
 
-Switch **Settings → Game → Display → Screen fit**: **Balanced** trims slightly for smaller bars, **Show all** keeps 100% of the picture, and **Stretch** fills the display with possible distortion.
-
-</details>
-
-<details>
-<summary><b>Images don't render on some HarmonyOS devices.</b></summary>
-
-<br>
-
-Certain HarmonyOS / ArkWeb versions cannot decode AVIF images. Switch to a **mobile-optimized package** whose assets are converted to compatible formats.
+Some ArkWeb versions can't decode AVIF images. Use a mobile-optimized package, whose images are converted to compatible formats.
 
 </details>
 
@@ -297,7 +287,7 @@ Certain HarmonyOS / ArkWeb versions cannot decode AVIF images. Switch to a **mob
 
 <br>
 
-Standard Cocos builds, GP-Next builds, mobile-optimized packages, and matching delta packages are supported as long as they pass validation. GP-Next compatibility is fingerprinted from the entry bundle and `gp-next-*.js` modules rather than hard-coded versions; bridge calls are adapted through GP-Next `0.16.27` (mod store, music packs, and desktop APIs), though future upstream protocol changes may require a loader update.
+Standard Cocos builds, GP-Next builds, mobile-optimized packages, and their deltas are supported as long as they pass validation. GP-Next compatibility is detected from the entry script and `gp-next-*.js` modules rather than hard-coded versions; it has been verified through GP-Next `0.16.27`. If a newer version misbehaves, please [report it](#reporting-issues).
 
 </details>
 
@@ -306,55 +296,49 @@ Standard Cocos builds, GP-Next builds, mobile-optimized packages, and matching d
 
 <br>
 
-Never. Because of A/B slot transactions, any failure, cancellation, or mismatched delta base leaves the active slot completely untouched. Follow the in-app error hint, or [open an issue](#reporting-issues) if it persists.
+No. New resources only go to the idle slot, so a failure, a cancel, or a delta built for a different base leaves the current resources untouched. Follow the in-app hint, or [open an issue](#reporting-issues) if it persists.
 
 </details>
 
 <details>
-<summary><b>Why doesn't the loader bundle the game?</b></summary>
+<summary><b>Why doesn't the loader include the game?</b></summary>
 
 <br>
 
-GardendlessLoader is strictly a local runtime host and does not redistribute upstream game files. Please obtain resources from one of the sources in [Get the Game Resources](#2-get-the-game-resources).
+The installer contains only the loader. The game's resources belong to the upstream project; download and import them separately as described in [Get the Game Resources](#2-get-the-game-resources).
 
 </details>
 
 ## Platform Support
 
-| Capability | Android | iOS / iPadOS | HarmonyOS / OpenHarmony |
+| Capability | Android | iOS / iPadOS | HarmonyOS |
 | --- | :---: | :---: | :---: |
-| Native GameHost (no local HTTP server) | ✅ WebView | ✅ WKWebView | ✅ ArkWeb |
-| Full & delta ZIP import with A/B slots | ✅ | ✅ | ✅ |
-| Touch, experimental Native Gestures, KB/M & controllers | ✅ | ✅ | ✅ |
-| Haptic effects & controller rumble | ✅ | ✅ | ✅ |
-| GP-Next Mods / patches / music packs & `pvzge://` links | ✅ | ✅ | ✅ |
-| CI Artifacts | Signed APK | Unsigned IPA | Unsigned HAP |
+| Native GameHost (no local HTTP server) | WebView | WKWebView | ArkWeb |
+| Full & delta imports with A/B slots | ✅ | ✅ | ✅ |
+| Touch, Native Gestures, keyboard & mouse, controllers, haptics | ✅ | ✅ | ✅ |
+| GP-Next Mods / patches / music packs & website links | ✅ | ✅ | ✅ |
+| Release package | Signed APK | Unsigned IPA | Unsigned HAP |
 
-**Known limitations**
-
-- Android requires system WebView Chromium 100+ (checked automatically before launch).
-- Media, audio, and input nuances can vary slightly across system WebView engines.
-- High-refresh-rate support on iOS relies on private WebKit SPI meant for sideloaded builds; it may change across OS updates and is not guaranteed for App Store review.
-- HarmonyOS builds and device compatibility depend on the OpenHarmony Flutter SDK and DevEco toolchain.
+**Known limitations**: media decoding, audio, and input details may differ slightly between system WebViews. High refresh rate on iOS relies on private WebKit SPI meant for sideloaded builds and may break with OS updates.
 
 ## Reporting Issues
 
-Search existing [Issues](https://github.com/Dey410/GardendlessLoader/issues) first. If nothing matches, open a new issue and include:
+Search existing [Issues](https://github.com/Dey410/GardendlessLoader/issues) first. If nothing matches, open a new one and include:
 
 - [ ] Device model and OS version
 - [ ] Loader version and game resource version
-- [ ] Steps to reproduce (plus screenshots/recordings for UI issues)
+- [ ] Steps to reproduce (screenshots or recordings for UI issues)
 - [ ] Logs: tap **Export logs** on the **Logs** tab and attach the `.txt` file, or tap **Copy summary** and paste it
 
 > [!IMPORTANT]
-> Please never upload or attach game resource packages. Video introductions and guides are available on the author's [Bilibili profile](https://space.bilibili.com/523667580).
+> Please never upload game resource packages to an issue.
 
 ## Development
 
-GardendlessLoader pairs a Flutter launcher UI with platform-native GameHosts and a shared JS bridge (`assets/game_bridge/`). Issues and Pull Requests are welcome!
+GardendlessLoader pairs a Flutter launcher UI with a native GameHost on each platform and a shared JS bridge in `assets/game_bridge/`. Issues and pull requests are welcome.
 
 <details>
-<summary><b>🛠️ Build Requirements & Commands</b></summary>
+<summary><b>🛠️ Build & Check</b></summary>
 
 <br>
 
@@ -363,37 +347,37 @@ GardendlessLoader pairs a Flutter launcher UI with platform-native GameHosts and
 - Flutter `3.41.9` (matches CI) · Dart `>=3.5.0 <4.0.0`
 - Android: JDK 17
 - iOS: macOS, Xcode, and CocoaPods
-- HarmonyOS: OpenHarmony Flutter SDK (`oh-3.35.7-release`), DevEco CLI tools, and JDK 17
+- HarmonyOS: OpenHarmony Flutter SDK (`oh-3.35.7-release`), DevEco command-line tools, and JDK 17
 
-**Clone & analyze**
+**Clone & check**
 
 ```bash
 git clone https://github.com/Dey410/GardendlessLoader.git
 cd GardendlessLoader
 flutter pub get
 flutter analyze
+node --test tool/check_*.mjs   # shared JS bridge tests
 ```
 
 **Android**
 
 ```bash
-flutter build apk --release   # requires android/key.properties; use --debug without a key
+flutter build apk --release   # needs signing in android/key.properties; use --debug without a key
 ```
 
 **iOS**
 
 ```bash
 cd ios && pod install && cd ..
-flutter build ios --release --no-codesign   # see docs/deployment.md for unsigned IPA packaging
+flutter build ios --release --no-codesign   # see docs/deployment.md to package an unsigned IPA
 ```
 
-**HarmonyOS / OpenHarmony**
+**HarmonyOS**
 
 Use the OpenHarmony Flutter SDK (`https://gitcode.com/openharmony-tpc/flutter_flutter.git`, ref `oh-3.35.7-release`):
 
 ```bash
 cp pubspec_overrides.ohos.yaml pubspec_overrides.yaml
-flutter doctor -v
 flutter pub get
 flutter build hap --release --no-codesign --target-platform ohos-arm64
 ```
@@ -401,37 +385,36 @@ flutter build hap --release --no-codesign --target-platform ohos-arm64
 </details>
 
 <details>
-<summary><b>📂 Storage Layout & A/B Slot Transactions</b></summary>
+<summary><b>📂 Storage Layout & A/B Transactions</b></summary>
 
 <br>
 
-Inside its platform-private directory, the app maintains:
+Inside its platform-private directory, the app keeps:
 
 ```text
 GardendlessLoader/
   slot-a/          # resource slot A
   slot-b/          # resource slot B
-  gp-next/         # created by GP-Next on first start (lives outside both slots)
+  gp-next/         # created by GP-Next on first start, outside both slots
     configuration-state.json  # GP-Next Mod configuration
-    installed/     # Mods installed via Mods page (content-addressed)
+    installed/     # Mods installed from the Mods page (content-addressed)
     patches/       # single-file JSON/JSON5 patches
     packs/         # legacy ZIP packs (read only before migration)
   manifest.json    # active slot, transaction state, resource stats & packageId
-  journal.json     # play time, Version Rings & unlocked themes
+  journal.json     # play time, Version rings & unlocked themes
 ```
 
-- **Atomic A/B switching**: Updates extract to the idle slot and switch `manifest.json` atomically only after validation and self-checks pass, then clean the old slot.
-- **Delta reconstruction**: Packages carrying `delta.json` verify the active slot's `packageId`, copy unchanged files by SHA-256, and run full validation so the result is byte-identical to a full package.
-- **Security boundaries**: Keep all resource paths strictly confined to the active slot, preserve atomic A/B switching, and keep non-allowlisted WebView requests blocked by default.
+- **Atomic A/B switching**: new resources extract to the idle slot; only after validation and the self-check pass does `manifest.json` switch the active slot atomically, then the old slot is cleaned up.
+- **Delta reconstruction**: a package with `delta.json` checks the active slot's `packageId`, reuses unchanged files by SHA-256, and runs full validation, so the result is byte-identical to the full package.
+- **Security boundaries**: resource paths stay confined to the active slot, A/B switching stays atomic, and the WebView blocks non-allowlisted requests by default.
 
 </details>
 
-**Contributing**: Branch from `main`, use 2-space indentation and single quotes in Dart, run `dart format lib` and `flutter analyze`, build affected platforms, and verify on real hardware (there is no Flutter unit/widget test suite; native and `tool/check_*.mjs` bridge tests remain active).
+**Contributing**: fork the repository and branch from `main`. Use 2-space indentation and single quotes in Dart; before submitting, run `dart format lib`, `flutter analyze`, and the bridge tests, build the affected platforms, and verify on real devices (there is no Flutter unit/widget test suite). Describe the change and how you verified it in the PR, with screenshots or recordings for UI changes.
 
 ## Credits & License
 
-- **Authors**: Loader by [**你好我是小朱** (Dey410)](https://github.com/Dey410) ([Bilibili](https://space.bilibili.com/523667580)); upstream game **PvZ2 Gardendless** by [**南Garden** (Gzh0821)](https://github.com/Gzh0821) ([Bilibili](https://space.bilibili.com/355909245)).
-- **Ecosystem**: Thanks to [PvZ2 Gardendless](https://github.com/Gzh0821/pvzge_web), [Flutter](https://flutter.dev/), Android WebView, Apple WebKit, HarmonyOS ArkWeb, and everyone who contributes code, tests on devices, or reports issues.
+Loader by [**你好我是小朱** (Dey410)](https://github.com/Dey410) ([Bilibili](https://space.bilibili.com/523667580)); upstream game **PvZ2 Gardendless** by [**南Garden** (Gzh0821)](https://github.com/Gzh0821) ([Bilibili](https://space.bilibili.com/355909245)). Thanks to [Flutter](https://flutter.dev/), Android WebView, Apple WebKit, HarmonyOS ArkWeb, and everyone who contributes code, tests on devices, or reports issues.
 
 Open source under the [GNU General Public License v3.0](LICENSE):
 
