@@ -223,8 +223,7 @@ Press any button or move a stick to show the cursor and button hints; touching t
 - The JS Modding toggle is managed by GP-Next and survives loader upgrades.
 - GP-Next cloud saves are not supported yet; export a save in the game before updating resources or the loader.
 
-> [!WARNING]
-> JS Mods run code inside the game. Only install Mods from sources you trust.
+> ⚠️ **Warning**: JS Mods run code inside the game. Only install Mods from sources you trust.
 
 </details>
 
