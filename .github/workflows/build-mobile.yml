@@ -339,8 +339,10 @@ jobs:
 
           echo "$FLUTTER_OHOS_DIR/bin" >> "$GITHUB_PATH"
           echo "FLUTTER_ROOT=$FLUTTER_OHOS_DIR" >> "$GITHUB_ENV"
-          echo "PUB_HOSTED_URL=https://pub.flutter-io.cn" >> "$GITHUB_ENV"
-          echo "FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn" >> "$GITHUB_ENV"
+          # Keep pub.dev and storage.googleapis.com, as the Android and iOS jobs do:
+          # the China mirrors time out from GitHub runners (HTTP 522). OpenHarmony
+          # engine artifacts and the Dart SDK come from FLUTTER_OHOS_STORAGE_BASE_URL,
+          # which defaults to Huawei Cloud OBS and is not affected.
           echo "PUB_CACHE=$RUNNER_TEMP/pub-cache" >> "$GITHUB_ENV"
 
           "$FLUTTER_OHOS_DIR/bin/flutter" --version
