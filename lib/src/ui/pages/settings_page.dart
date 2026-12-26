@@ -280,6 +280,16 @@ class _DisplayGroup extends StatelessWidget {
       key: const ValueKey('settings-display'),
       title: strings.displaySettings,
       children: [
+        SwitchRow(
+          key: const ValueKey('performance-optimization'),
+          switchKey: const ValueKey('performance-optimization-switch'),
+          title: strings.performanceOptimization,
+          subtitle: strings.performanceOptimizationSubtitle,
+          value: controller.performanceOptimizationEnabled,
+          onChanged: controller.initialized
+              ? controller.setPerformanceOptimizationEnabled
+              : null,
+        ),
         _ChoiceRow<RenderResolution>(
           key: const ValueKey('render-resolution'),
           title: strings.renderResolution,

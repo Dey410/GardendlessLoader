@@ -199,6 +199,8 @@ class AppController extends ChangeNotifier {
   bool get updateCheckInProgress => _updateCheckInProgress;
   bool get watermarkEnabled => _appSettings.watermarkEnabled;
   bool get quickLaunchEnabled => _appSettings.quickLaunchEnabled;
+  bool get performanceOptimizationEnabled =>
+      _appSettings.performanceOptimizationEnabled;
   RenderResolution get renderResolution => _appSettings.renderResolution;
   ScreenFit get screenFit => _appSettings.screenFit;
   GestureMode get gestureMode => _appSettings.gestureMode;
@@ -1110,6 +1112,7 @@ class AppController extends ChangeNotifier {
       autoCollectSunEnabled: _manifest.autoCollectSunEnabled,
       hapticEffectsEnabled: hapticEffectsEnabled,
       detailedAudioDiagnosticsEnabled: detailedAudioDiagnosticsEnabled,
+      performanceOptimizationEnabled: performanceOptimizationEnabled,
       renderScale: renderResolution.scale,
       screenFit: screenFit,
       gestureMode: gestureMode,
@@ -1133,6 +1136,10 @@ class AppController extends ChangeNotifier {
         if (session.gestureHint != null) {
           await _updateAppSettings(
               _appSettings.copyWith(gestureHintShown: true));
+        } else {
+          // A tap on Play can follow a settings change immediately.
+          // Don't leave a pending write in the engine we're about to close.
+          await _appSettingsWrite.catchError((Object _) {});
         }
         await _gameHost.launch(session);
       } catch (_) {
@@ -1298,6 +1305,12 @@ class AppController extends ChangeNotifier {
   Future<void> setQuickLaunchEnabled(bool enabled) {
     return _updateAppSettings(
       _appSettings.copyWith(quickLaunchEnabled: enabled),
+    );
+  }
+
+  Future<void> setPerformanceOptimizationEnabled(bool enabled) {
+    return _updateAppSettings(
+      _appSettings.copyWith(performanceOptimizationEnabled: enabled),
     );
   }
 

@@ -349,8 +349,8 @@ final class GameHostController: UIViewController,
     let requested = arguments["event"] as? String ?? "javascript_console"
     let isAudio = audioEvents.contains(requested)
     let isTouchTrace = requested == "touch_trace"
-    // Audio events and the touch trace are observations, not script errors.
-    let isObservation = isAudio || isTouchTrace
+    // These events are observations, not script errors.
+    let isObservation = isAudio || isTouchTrace || requested == "render_optimization"
     let event = isObservation || javascriptEvents.contains(requested)
       ? requested : "javascript_console"
     let context = isObservation
@@ -899,6 +899,7 @@ final class GameHostController: UIViewController,
       "hapticEffectsEnabled": session.hapticEffectsEnabled,
       "detailedAudioDiagnosticsEnabled":
         session.detailedAudioDiagnosticsEnabled,
+      "performanceOptimizationEnabled": session.performanceOptimizationEnabled,
       "renderScale": session.renderScale ?? NSNull(),
       "gestureHint": session.gestureHint ?? NSNull(),
       "gpNextBaseDirectory": session.gpNextRoot
@@ -922,6 +923,7 @@ final class GameHostController: UIViewController,
       "pause_on_return.js",
       "haptic_effects.js",
       "render_scale.js",
+      "performance_optimization.js",
       "export_download_patch.js",
       "gp_next_store.js",
       "electron_api.js",

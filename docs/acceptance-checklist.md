@@ -28,6 +28,12 @@
 - Reimport keeps the same per-platform origin and does not clear WebView localStorage/IndexedDB.
 - HarmonyOS CI exports unsigned arm64 and x64 HAP artifacts under `build/ohos/unsigned/` when the OpenHarmony Flutter and DevEco command-line toolchain is configured.
 
+## Performance optimization
+
+- Settings → Game → Performance optimization defaults to on; turning it off and restarting the game restores the original rendering.
+- On a phone with a 3x screen, 100%, 75%, and 50% render resolution each give a different canvas size, with the optimization on or off.
+- On a physical phone, a heavy battle (Mega Gatling 10 or a dense wave on Modern 16) shows no wrong colors, seams, or stacking.
+
 ## Touch input
 
 - Android, iOS, and OpenHarmony all execute game touch commands through the shared JavaScript adapter; Android does not inject native mouse `MotionEvent`s or fall back to that path.

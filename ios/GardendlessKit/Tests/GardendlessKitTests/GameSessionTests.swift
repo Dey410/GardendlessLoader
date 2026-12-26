@@ -60,6 +60,17 @@ final class GameSessionTests: XCTestCase {
     XCTAssertFalse(session.detailedAudioDiagnosticsEnabled)
   }
 
+  func testOnlyAnExplicitBooleanCanEnablePerformanceOptimization() throws {
+    var json = makeJSON()
+    XCTAssertFalse(try GameSessionDecoder.decode(json).performanceOptimizationEnabled)
+    for value: Any in [false, NSNull(), "true", NSNumber(value: 1)] {
+      json["performanceOptimizationEnabled"] = value
+      XCTAssertFalse(try GameSessionDecoder.decode(json).performanceOptimizationEnabled)
+    }
+    json["performanceOptimizationEnabled"] = true
+    XCTAssertTrue(try GameSessionDecoder.decode(json).performanceOptimizationEnabled)
+  }
+
   func testRejectsWrongSchemaPlatformOrOrigin() {
     XCTAssertThrowsError(
       try GameSessionDecoder.decode(makeJSON(schema: 2))

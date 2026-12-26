@@ -15,6 +15,7 @@ export interface GameSessionPayload {
   autoCollectSunEnabled: boolean;
   hapticEffectsEnabled?: boolean;
   detailedAudioDiagnosticsEnabled?: boolean;
+  performanceOptimizationEnabled?: boolean;
   renderScale?: number | null;
   screenFit?: string;
   touchGestureMode?: string;
@@ -40,6 +41,7 @@ export class GameSession {
   /** haptic_effects.js vibrates with the game's big sound effects. */
   readonly hapticEffectsEnabled: boolean;
   readonly detailedAudioDiagnosticsEnabled: boolean;
+  readonly performanceOptimizationEnabled: boolean;
   readonly renderScale: number | null;
   /** balanced (16:10–17:9), showAll (17:9) or stretch: how the game viewport fits the screen. */
   readonly screenFit: string;
@@ -76,6 +78,7 @@ export class GameSession {
     this.autoCollectSunEnabled = value.autoCollectSunEnabled;
     this.hapticEffectsEnabled = value.hapticEffectsEnabled === true;
     this.detailedAudioDiagnosticsEnabled = value.detailedAudioDiagnosticsEnabled === true;
+    this.performanceOptimizationEnabled = value.performanceOptimizationEnabled === true;
     this.renderScale = value.renderScale ?? null;
     if (this.renderScale !== null && !(this.renderScale > 0)) {
       throw new Error('Invalid render scale');
