@@ -287,6 +287,7 @@ final class GameHostController: UIViewController,
 
   override func didReceiveMemoryWarning() {
     super.didReceiveMemoryWarning()
+    schemeHandler.discardCachedAudio()
     logStore.emit([
       "source": "ios",
       "level": "WARN",

@@ -30,9 +30,13 @@
 
 ## Performance optimization
 
-- Settings → Game → Performance optimization defaults to on; turning it off and restarting the game restores the original rendering.
+- Settings → Game → Performance optimization defaults to on. Turning it off and restarting the game restores the original rendering, source-image retention and dialogue loading.
 - On a phone with a 3x screen, 100%, 75%, and 50% render resolution each give a different canvas size, with the optimization on or off.
 - On a physical phone, a heavy battle (Mega Gatling 10 or a dense wave on Modern 16) shows no wrong colors, seams, or stacking.
+- Enter a level, return to the menu and enter again. Check portraits, UI text, both kinds of pea, hit effects and the level background. Compare the same build, resolution and sequence with the switch off. Record WebView memory separately from host memory.
+- Play dialogue in Chinese and English. Check the first line, normal progression, rapid skips, replay, music and overlapping effects. A skipped line must not play over the next one. Repeat after backgrounding the app.
+- Enable a script mod, apply and restart, then disable it and restart. Check that the mod can use the original audio and rendering paths. Repeat with an unrecognized build.
+- On iOS, issue a memory warning with audio playing. Check uninterrupted playback, subsequent short effects and seeking in a long track.
 
 ## Touch input
 

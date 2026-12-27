@@ -251,9 +251,9 @@ class AppStrings {
       );
   String get performanceOptimization => _t('性能优化', 'Performance optimization');
   String get performanceOptimizationSubtitle => _t(
-        '可能改变画面效果，不兼容的游戏版本会自动使用原版绘制。关闭后重启游戏可恢复',
-        'May change visuals. Unsupported game versions keep the original '
-            'rendering. Turn off and restart to restore.',
+        '可能改变画面效果，连点跳过对白时语音可能稍迟。关闭后重启游戏可恢复',
+        'Visuals may change. Skipping ahead may delay speech. '
+            'Turn off and restart to restore.',
       );
   String get renderResolution => _t('渲染分辨率', 'Render resolution');
   String get renderResolutionSubtitle => _t(

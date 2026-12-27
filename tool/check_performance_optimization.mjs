@@ -114,7 +114,15 @@ function world({optimize = true, code = simulated, change} = {}) {
     }
   }
   const before = Object.getOwnPropertyDescriptors(proto);
+  const pending = new Map();
   const w = {
+    known,
+    advance(ms) {
+      for (const [token, timer] of [...pending]) {
+        if (timer.delay <= ms && pending.delete(token)) timer.cb();
+      }
+    },
+    settle() { w.advance(2000); },
     window, cc, batcher, proto, Display, Batcher, logs,
     state: () => window.__gardendlessRendering?.state,
     tick: () => timer?.(),
@@ -133,6 +141,8 @@ function world({optimize = true, code = simulated, change} = {}) {
   vm.runInNewContext(code, {
     window, known, Int32Array, Float32Array, Uint8Array, Promise,
     document: {getElementById: () => target},
+    setTimeout: (cb, delay) => { const token = {}; pending.set(token, {cb, delay}); return token; },
+    clearTimeout: (cb) => pending.delete(cb),
     setInterval: (cb) => { timer = cb; return 1; },
     clearInterval: () => { timer = null; },
   });
@@ -261,6 +271,312 @@ for (const [state, options] of [
   assert.equal(w.batcher._currTexture, fire.sheet.gpu, 'a fire pea over the copied area keeps its sheet');
   w.fire('scene');
   assert.equal(atlas.isValid, false);
+}
+
+// Emulate Cocos's deferred release queue. No original artwork is needed.
+function imageWorld(change, options = {}) {
+  return world({...options, change(w) {
+    const assets = new Map(), deps = new Map(), releases = [];
+    const device = w.cc.director.root.device = {
+      gl: {isContextLost: () => false}, capabilities: {maxTextureSize: 4096},
+      getFormatFeatures: () => 2,
+    };
+    const manager = {
+      _dontDestroyAssets: [],
+      tryRelease(image) {
+        if (this.fail) throw Error('queue unavailable');
+        releases.push(image);
+      },
+      _free(image) { if (!image.refCount) image.destroy(); },
+      _freeAssets() { while (releases.length) this._free(releases.shift()); },
+    };
+    const dependUtil = {getDeps: (id) => deps.get(id) ?? []};
+    class ImageAsset {
+      decRef() { this.refCount--; manager.tryRelease(this); }
+      addRef() { this.refCount++; }
+      destroy() { this.data = null; assets.delete(this._uuid); }
+    }
+    class Texture2D {
+      _assignImage() {}
+      getPixelFormat() { return this.image.format; }
+      getGFXTexture() { return this.gpu; }
+    }
+    const add = (id = '111aaa222', format = 89, size = 512) => {
+      const dims = {width: size, height: size, format};
+      const block = {89: 4, 93: 6, 96: 8}[format];
+      const image = Object.assign(new ImageAsset(), dims, {
+        _uuid: id, _native: '.astc', nativeUrl: 'assets/resources/native/' + id.slice(0, 2) + '/' + id + '.astc',
+        loaded: true, isValid: true, refCount: 1, data: new Uint8Array(Math.ceil(size / block) ** 2 * 16),
+      });
+      const tex = Object.assign(new Texture2D(), dims, {
+        _uuid: id + '@6c48a', image, _generatedMipmaps: [image], mipmaps: [image],
+        gpu: {...dims, levelCount: 1, getTextureHandle: () => 42},
+        loaded: true, isValid: true, refCount: 1, isCompressed: true,
+      });
+      deps.set(tex._uuid, [id]);
+      assets.set(tex._uuid, tex);
+      assets.set(id, image);
+      return tex;
+    };
+    Object.assign(w.cc, {
+      ImageAsset, Texture2D, isValid: (a) => !!a?.isValid, macro: {CLEANUP_IMAGE_CACHE: false},
+      assetManager: {assets, dependUtil, _releaseManager: manager},
+    });
+    for (const p of [ImageAsset.prototype, Texture2D.prototype, dependUtil, manager])
+      for (const name of Object.getOwnPropertyNames(p)) w.known.add(p[name]);
+    Object.assign(w, {assets, deps, releases, manager, device, add, tex: add()});
+    change?.(w);
+  }});
+}
+{
+  const w = imageWorld(v => {
+    v.add('abc456abc', 93);
+    v.add('987abc444', 96);
+    v.peas = [v.add('74e13133-a9d5-410c-a555-3ddb8a88947c'),
+      v.add('963954f2-af66-4415-9d84-86b36b1ad090', 89, 1024)];
+  });
+  assert.equal(w.releases.length, 0, 'no work during upload');
+  w.advance(350);
+  assert.equal(w.releases.length, 3);
+  w.add('12abcd789');
+  w.advance(2000);
+  assert.equal(w.releases.length, 4, 'second pass picks up late assets only');
+  assert.deepEqual(w.deps.get(w.tex._uuid), [], 'scene release must not decrement the image twice');
+  assert.equal(w.tex.image.refCount, 0);
+  assert.ok(w.tex.image.data, 'the native queue owns final disposal');
+  w.tex.image.addRef(); // a second consumer arrives before cleanup
+  w.manager._freeAssets();
+  assert.ok(w.tex.image.data);
+  assert.equal(w.assets.size, 9);
+  for (const pea of w.peas) assert.ok(pea.image.data && pea.image.refCount === 1);
+  const next = w.add('123aaa444');
+  w.fire('scene'); w.settle();
+  assert.deepEqual(w.releases, [next.image]);
+  w.manager._freeAssets();
+  assert.ok(!next.image.data && w.assets.has(next._uuid));
+}
+for (const change of [
+  w => { w.tex.refCount = 0; }, w => { w.tex.image.refCount = 2; },
+  w => { w.tex.loaded = false; }, w => { w.tex.isCompressed = false; },
+  w => { w.tex.image.nativeUrl = 'mods/alternate.astc'; },
+  w => { w.tex._generatedMipmaps = []; }, w => { w.tex.gpu.levelCount = 2; },
+  w => { w.tex.gpu.getTextureHandle = () => 0; },
+  w => { w.device.gl.isContextLost = () => true; }, w => { w.device.getFormatFeatures = () => 0; },
+  w => { w.tex.image.data = new Uint8Array(2048); }, w => { w.tex.gpu.width--; },
+  w => { w.tex.image.data = new Uint8Array(2097152); },
+  w => { w.cc.macro.CLEANUP_IMAGE_CACHE = true; },
+  w => { w.tex.image.decRef = () => assert.fail('foreign image method'); },
+  w => { w.deps.get(w.tex._uuid).push('other'); }, w => { Object.freeze(w.deps.get(w.tex._uuid)); },
+  w => { w.window.gpNext.mods.status = () => [{}]; },
+  w => { w.window.gpNext.status = () => ({packs: [{meta: {}}], errors: []}); },
+  w => { w.manager.fail = true; },
+  w => { w.manager._free = () => assert.fail('foreign cleanup'); },
+  w => { w.cc.ImageAsset.prototype.destroy = () => assert.fail('foreign destruction'); },
+  w => { w.manager.tryRelease = () => assert.fail('foreign release'); },
+  w => { w.manager._dontDestroyAssets.push(w.tex.image._uuid); },
+]) {
+  const w = imageWorld(change), refs = w.tex.image.refCount, deps = [...w.deps.get(w.tex._uuid)];
+  w.settle();
+  assert.deepEqual([w.releases.length, w.tex.image.refCount, w.deps.get(w.tex._uuid)], [0, refs, deps], String(change));
+}
+{
+  const w = imageWorld();
+  w.window.gpNext.mods.status = () => [{}];
+  w.settle();
+  assert.equal(w.releases.length, 0, 'recheck GP when the delayed job runs');
+}
+for (const event of ['webglcontextlost', 'pagehide']) {
+  const w = imageWorld();
+  w.fire(event); w.settle();
+  assert.equal(w.releases.length, 0, 'a pending sweep must be cancelled');
+}
+
+// GP reports empty patches and edits on fresh installations too.
+{
+  const blank = {
+    contentDigest: '6b4a732c1fb6f9a72454c36888622037f9e9964a67d44fcac7417083a966b9db',
+    loaded: [], registered: [], errors: [], warnings: [],
+  };
+  for (const field of ['singleFile', 'editsPack']) {
+    for (const [extra, expected] of [
+      [{}, 1], [{contentDigest: 'other'}, 0], [{registered: ['Level:a']}, 0],
+      [{loaded: ['a']}, 0], [{errors: ['a']}, 0], [{warnings: ['a']}, 0],
+    ]) {
+      const w = imageWorld(v => {
+        v.window.gpNext.status = () => ({
+          packs: [], errors: [], editsCount: 0,
+          singleFile: blank, editsPack: blank, [field]: {...blank, ...extra},
+        });
+      });
+      w.settle();
+      assert.equal(w.releases.length, expected, field + JSON.stringify(extra));
+    }
+  }
+}
+
+// Only fixture signatures are substituted. Exercise the actual splash/menu
+// transition, URL checks, metadata handoff and bounded warm-up queue.
+const lines = [
+  '0269ea2e-f905-401d-8361-8262f290bafb',
+  '037943b0-db96-4e06-a8f9-378497015f66',
+  '0a02fad7-4b96-4ce8-a15b-e52a2adae29f',
+];
+const bank = [...lines, ...Array(478).fill('fixture')];
+const signature = [...bank.slice().sort().join(',')].reduce(
+  (sum, ch) => Math.imul(sum ^ ch.charCodeAt(0), 16777619), 2166136261,
+) >>> 0;
+function speechWorld(change, optimize = true) {
+  return world({optimize, code: simulated.replace('0xca177d7d', String(signature)), change(w) {
+    const {cc, window} = w, assets = new Map(), calls = [], deps = bank.slice();
+    let scene = 'splashScene';
+    const start = () => { scene = 'mainScene'; w.tick(); };
+    const original = (url, options, done) => calls.push({url, options, done});
+    w.known.add(original);
+    const handlers = {'.m4a': original};
+    const read = (id, mode = 4, path = 'assets/resources/native/') => {
+      const url = path + id.slice(0, 2) + '/' + id + '.m4a';
+      handlers['.m4a'](url, {audioLoadMode: mode}, (error, data) => {
+        assert.ifError(error);
+        assets.set(id, {
+          _uuid: id, isValid: true, _nativeAsset: data,
+          get _player() { return this._nativeAsset.player; },
+        });
+      });
+    };
+    cc.director.getScene = () => ({name: scene});
+    cc.Director.EVENT_BEFORE_UPDATE = 'update';
+    cc.assetManager = {
+      assets, downloader: {_downloaders: handlers},
+      dependUtil: {getDeps: () => deps,
+        getNativeDep: uuid => ({uuid, bundle: 'resources', ext: '.m4a', audioLoadMode: 4})},
+    };
+    class AudioClip {
+      static AudioType = {WEB_AUDIO: 1};
+      getDuration() {}
+      destroy() {}
+      set _nativeAsset(value) { this._player = value.player; }
+    }
+    class AudioSource { _syncPlayer() {} play() {} }
+    class NPC { playSaySounds() { assert.fail('preloading must not play a line'); } }
+    class NPC_Controller { Getflow() {} SetFlow() {} }
+    Object.assign(cc, {AudioClip, AudioSource});
+    for (const cls of [AudioClip, AudioSource, NPC, NPC_Controller]) {
+      for (const name of Object.getOwnPropertyNames(cls.prototype)) w.known.add(cls.prototype[name]);
+    }
+    w.known.add(Object.getOwnPropertyDescriptor(AudioClip.prototype, '_nativeAsset').set);
+    const language = {currentLanguage: 1}, actor = {NPC_Name: 'test'};
+    const control = {npcs: [actor], CurrentFlowStep: 0, CurrentFlow: []};
+    const modules = {
+      'NPC.ts': {NPC}, 'NPC_Controller.ts': {NPC_Controller, npc_controller: control},
+      'MultiLanguage.ts': {MultiLanguage: language},
+    };
+    const get = window.System.get;
+    window.System.get = id => modules[id.split('/').pop()] ?? get(id);
+    const marks = ['gp-next:local-sync:end', 'gp-next:candidate:end', 'gp-next:data-apply:end',
+      'gp-next:save-backup:end', 'cocos-game-init-complete', 'first-scene-launched']
+      .map(name => ({name, details: {required: false}}));
+    window.__PVZGE_LITE_RUNTIME__ = {edition: 'lite'};
+    window.__PVZGE_STARTUP_TIMELINE__ = {version: 1, marks};
+    window.__TAURI_INTERNALS__ = {};
+    window.AudioContext = class {};
+    Object.assign(w, {marks, original, handlers, read, assets, deps, calls, start, language, actor, control});
+    change?.(w);
+  }});
+}
+
+for (const change of [
+  w => { w.marks[3].details.required = true; },
+  w => { w.marks.push({name: 'gp-next:js-import-startup:start'}); },
+  w => { w.marks.pop(); },
+  w => { w.cc.AudioSource.prototype._syncPlayer = () => {}; },
+  w => { w.cc.AudioClip.prototype.destroy = () => {}; },
+  w => { w.cc.assetManager.dependUtil.getNativeDep = () => ({uuid: 'changed'}); },
+  w => { w.window.gpNext.mods.status = () => [{}]; },
+  w => { w.deps[4] = 'replaced'; },
+  w => { w.language.currentLanguage = 2; },
+]) {
+  const w = speechWorld(change);
+  w.read(lines[0]);
+  assert.equal(w.calls.length, 1, 'incompatible input keeps the native path: ' + change);
+  w.start();
+  assert.equal(w.handlers['.m4a'], w.original);
+}
+{
+  const off = speechWorld(null, false);
+  assert.equal(off.handlers['.m4a'], off.original);
+  const w = speechWorld();
+  w.read('00000000-0000-0000-0000-000000000000');
+  w.read(lines[0], 2);
+  w.read(lines[0], 4, 'mods/');
+  assert.equal(w.calls.length, 3, 'unlisted clips, other modes and custom files load normally');
+  const foreign = () => {};
+  w.handlers['.m4a'] = foreign;
+  w.start();
+  assert.equal(w.handlers['.m4a'], foreign);
+}
+
+{
+  const w = speechWorld();
+  for (const id of lines) w.read(id);
+  await Promise.resolve();
+  w.start();
+  for (const [i, id] of lines.entries()) w.actor['Special0' + (i + 1)] = [w.assets.get(id)];
+  w.control.CurrentFlow = ['SAY', 'SPECIAL1', 'SPECIAL1', 'SPECIAL2', 'SPECIAL3']
+    .map(Action => ({Action, Character: 'test'}));
+  w.fire('update');
+  for (const id of lines.slice(0, 2)) {
+    const {url, done} = w.calls.shift();
+    assert.ok(url.endsWith(id + '.m4a'));
+    done(null, {url, type: 1, player: {}});
+  }
+  assert.equal(w.calls.length, 0, 'only the next two distinct cold groups are prefetched');
+  w.control.CurrentFlowStep = 3;
+  w.fire('update');
+  assert.ok(w.calls[0].url.endsWith(lines[2] + '.m4a'));
+}
+
+for (const scenario of ['complete', 'timeout', 'failure', 'replaced', 'closed', 'mod']) {
+  const w = speechWorld();
+  for (const id of lines) w.read(id);
+  await Promise.resolve();
+  const clips = lines.map(id => w.assets.get(id));
+  assert.deepEqual(clips.map(c => c._nativeAsset.duration), [0.552, 1.56, 1.56]);
+  assert.ok(clips.every(c => c._player === null));
+  w.start();
+  assert.equal(w.handlers['.m4a'], w.original);
+  assert.equal(w.calls.length, 0);
+  w.actor.Tired_Short = clips;
+  w.control.CurrentFlow = [{Action: 'NPC_ENTER'},
+    {Action: 'TIRED', Lines: {zh: '你好'}, Character: 'test'}];
+  w.fire('update');
+  w.fire('update');
+  assert.equal(w.calls.length, 2, 'cap concurrency and ignore unchanged dialogue');
+  const finish = ({url, done}) => {
+    const player = {destroyed: false, destroy() { this.destroyed = true; }};
+    done(null, {type: 1, url, player});
+    return player;
+  };
+  const first = w.calls.shift();
+  if (scenario === 'failure') first.done(new Error('read failed'));
+  if (scenario === 'timeout') w.advance(5000);
+  if (scenario === 'replaced') w.assets.delete(lines[0]);
+  if (scenario === 'closed') w.fire('pagehide');
+  if (scenario === 'mod') w.fire('click', {target: {closest: selector => selector.includes('import:')}});
+  const late = finish(first);
+  assert.equal(late.destroyed, !['complete', 'mod'].includes(scenario), scenario);
+  while (w.calls.length) finish(w.calls.shift());
+  if (scenario === 'closed') {
+    assert.ok(clips.every(c => !c._player));
+    continue;
+  }
+  if (scenario === 'timeout' || scenario === 'failure') {
+    assert.equal(clips[0]._player, null);
+    w.fire('click', {target: {closest: () => true}});
+    assert.ok(w.calls.length > 0, 'failed warm-ups can be retried at mod handoff');
+    while (w.calls.length) finish(w.calls.shift());
+  }
+  assert.equal(clips.filter(c => c._player).length, scenario === 'replaced' ? 2 : 3);
+  assert.equal(w.control.CurrentFlowStep, 0);
 }
 
 console.log('performance_optimization.js checks passed');
