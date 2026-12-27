@@ -62,7 +62,7 @@ Install Mods, patches, and music packs in the game, use JS Modding, and open GP-
 <td width="50%" valign="top">
 
 **🎛️ Tunable Display & Performance**<br>
-`100%` / `75%` / `50%` render resolution and three screen-fit modes; after a crash, relaunch at a lower resolution in one tap.
+Performance optimization is on by default. Choose from three render resolutions and three screen-fit modes, or relaunch at a lower resolution after a crash.
 
 </td>
 <td width="50%" valign="top">
@@ -153,7 +153,8 @@ Adjust these in **Settings → Game**; changes apply the next time the game star
 
 | Option | What It Does |
 | --- | --- |
-| **Render resolution** | `100%` / `75%` / `50%` of native resolution; lower saves GPU memory and battery but looks softer |
+| **Performance optimization** | On by default. Reduces repeated rendering work, releases redundant image copies and loads some dialogue on demand. Visuals may change. Turn it off and restart the game to restore the original rendering and preloading |
+| **Render resolution** | `100%` keeps the game's default. `75%` and `50%` scale the default canvas dimensions. Lower settings can save GPU memory but soften the picture |
 | **Screen fit** | **Balanced** (default) trims a little for smaller bars; **Show all** keeps the whole picture; **Stretch** fills the screen and may distort |
 | **Watermark** | Shows the loader name in a corner of the game |
 | **Gestures (experimental)** | **Simulated** (default, mouse mapping) or **Native** (one-finger drag and drop, see below) |
@@ -268,7 +269,11 @@ Updating resources won't: saves, patches, and Mods all live outside the resource
 
 <br>
 
-Lower **Render resolution** to `75%` or `50%` under **Settings → Game**, and use a mobile-optimized package. After an unexpected exit, the **Play** page explains what happened and offers to relaunch at a lower resolution.
+**Performance optimization** is on by default and needs no repacking or mods. On compatible builds, the Loader releases some source images after the GPU receives them. Opening lines and combat effects load as usual. Some later lines load just before the dialogue reaches them. Skipping ahead quickly can delay individual lines slightly.
+
+The Loader skips incompatible optimizations. If a script mod is active, the game and mods control battle rendering. The resolution preset still applies. If you notice visual or audio issues, turn off **Performance optimization** under **Settings → Game** and restart the game to compare.
+
+You can also lower **Render resolution** to `75%` or `50%`. After an unexpected exit, the **Play** page explains what happened and offers to relaunch at a lower resolution.
 
 </details>
 

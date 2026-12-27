@@ -462,6 +462,29 @@ test('Flutter launch adapter carries audio preference and optional package ident
   } finally { h.core.destroy(); }
 });
 
+test('render optimization requires an explicit boolean true at launch and on session restore', async () => {
+  const h = harness();
+  try {
+    const { GameHostPlugin } = h.load('plugins/GameHostPlugin');
+    const { GameSession } = h.load('game/GameSession');
+    assert.equal(h.session.performanceOptimizationEnabled, false);
+    for (const value of [undefined, null, 'true', 1, false, true]) {
+      const values = { ...h.session, schemaVersion: 1, platform: 'ohos', origin: GameSession.ORIGIN,
+        allowedRemoteHosts: [], performanceOptimizationEnabled: value };
+      assert.equal(new GameSession(JSON.stringify(values)).performanceOptimizationEnabled, value === true);
+      const plugin = new GameHostPlugin();
+      let forwarded;
+      const context = { startAbility: async (want) => { forwarded = want.parameters.gameSession; }, terminateSelf: async () => {} };
+      plugin.onAttachedToAbility({ getAbility: () => ({ context }) });
+      const result = deferred();
+      plugin.onMethodCall({ method: 'launch', argument: (key) => values[key] ?? null }, { success: result.resolve, error: result.reject });
+      await result.promise;
+      assert.equal(JSON.parse(forwarded).performanceOptimizationEnabled, value === true);
+      assert.equal(new GameSession(forwarded).performanceOptimizationEnabled, value === true);
+    }
+  } finally { h.core.destroy(); }
+});
+
 test('duplicate active request IDs leave the original pending file request unsettled until its single completion', async () => {
   const h = harness(); const bridge = h.bridge(); const gate = deferred();
   try {

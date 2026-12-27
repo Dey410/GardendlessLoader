@@ -153,7 +153,7 @@ export class GameBridge {
             'audio_summary', 'audio_decode_started', 'audio_decode_succeeded', 'audio_decode_failed',
             'audio_media_load_started', 'audio_media_ready', 'audio_media_play_requested',
             'audio_media_playing', 'audio_media_ended', 'audio_media_failed',
-            'touch_trace',
+            'touch_trace', 'render_optimization',
           ];
           const event = allowed.includes(requested) ? requested : 'javascript_console';
           const audio = event.startsWith('audio_');

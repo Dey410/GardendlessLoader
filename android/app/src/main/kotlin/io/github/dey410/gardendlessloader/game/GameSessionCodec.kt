@@ -41,6 +41,7 @@ data class NativeGameSession(
     /** haptic_effects.js vibrates with the game's big sound effects. */
     val hapticEffectsEnabled: Boolean = false,
     val detailedAudioDiagnosticsEnabled: Boolean = false,
+    val performanceOptimizationEnabled: Boolean = false,
     val renderScale: Double? = null,
     val screenFit: GameScreenFit = GameScreenFit.BALANCED,
     val gestureMode: GameGestureMode = GameGestureMode.SIMULATED,
@@ -85,6 +86,7 @@ object GameSessionCodec {
             autoCollectSunEnabled = json.getBoolean("autoCollectSunEnabled"),
             hapticEffectsEnabled = json.optBoolean("hapticEffectsEnabled", false),
             detailedAudioDiagnosticsEnabled = json.optBoolean("detailedAudioDiagnosticsEnabled", false),
+            performanceOptimizationEnabled = json.opt("performanceOptimizationEnabled") == true,
             renderScale = if (json.isNull("renderScale")) null else {
                 json.getDouble("renderScale").also {
                     require(it > 0) { "Invalid render scale" }

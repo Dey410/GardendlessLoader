@@ -255,6 +255,7 @@ struct GamePage {
   private buildDocumentStartScript(session: GameSession): string {
     const config = JSON.stringify({
       hostAbi: 1,
+      packageId: session.packageId,
       platform: 'ohos',
       touchWheelCssMultiplier: -4.5,
       touchGestureMode: session.gestureMode,
@@ -268,6 +269,7 @@ struct GamePage {
       autoCollectSunEnabled: session.autoCollectSunEnabled,
       hapticEffectsEnabled: session.hapticEffectsEnabled,
       detailedAudioDiagnosticsEnabled: session.detailedAudioDiagnosticsEnabled,
+      performanceOptimizationEnabled: session.performanceOptimizationEnabled,
       renderScale: session.renderScale,
       gestureHint: session.gestureHint,
       gpNextBaseDirectory: this.gpNextBaseDirectory(session),
@@ -285,6 +287,7 @@ struct GamePage {
       'pause_on_return.js',
       'haptic_effects.js',
       'render_scale.js',
+      'performance_optimization.js',
       'export_download_patch.js',
       'gp_next_store.js',
       'electron_api.js',

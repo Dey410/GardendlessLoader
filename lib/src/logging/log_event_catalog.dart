@@ -1033,6 +1033,7 @@ const logEventTitles = <String, LocalizedText>{
   'audio_media_failed': LocalizedText('音频播放失败', 'Audio playback failed'),
   'audio_summary': LocalizedText('音频统计', 'Audio summary'),
   'touch_trace': LocalizedText('触控记录', 'Touch trace'),
+  'render_optimization': LocalizedText('性能优化状态', 'Performance optimization'),
 };
 
 /// The user-facing title of [code] in the current language; [fallback] when

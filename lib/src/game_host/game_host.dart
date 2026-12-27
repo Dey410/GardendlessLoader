@@ -90,6 +90,7 @@ class GameSession {
     this.autoCollectSunEnabled = false,
     this.hapticEffectsEnabled = false,
     this.detailedAudioDiagnosticsEnabled = false,
+    this.performanceOptimizationEnabled = false,
     this.renderScale,
     this.screenFit = ScreenFit.balanced,
     this.gestureMode = GestureMode.simulated,
@@ -140,6 +141,8 @@ class GameSession {
       hapticEffectsEnabled: json['hapticEffectsEnabled'] as bool? ?? false,
       detailedAudioDiagnosticsEnabled:
           json['detailedAudioDiagnosticsEnabled'] as bool? ?? false,
+      performanceOptimizationEnabled:
+          json['performanceOptimizationEnabled'] == true,
       renderScale: (renderScale as num?)?.toDouble(),
       screenFit: ScreenFit.fromName(json['screenFit']),
       gestureMode: GestureMode.fromName(json['touchGestureMode']),
@@ -170,8 +173,11 @@ class GameSession {
   final bool hapticEffectsEnabled;
   final bool detailedAudioDiagnosticsEnabled;
 
-  /// Share of the device pixel ratio the game canvas renders at; null renders
-  /// at the device's own ratio.
+  /// The player's preference; the game page decides at runtime whether it can
+  /// apply. Older sessions retain their original rendering behavior.
+  final bool performanceOptimizationEnabled;
+
+  /// The requested canvas scale. Null leaves the game's default unchanged.
   final double? renderScale;
   final ScreenFit screenFit;
   final GestureMode gestureMode;
@@ -215,6 +221,7 @@ class GameSession {
       'autoCollectSunEnabled': autoCollectSunEnabled,
       'hapticEffectsEnabled': hapticEffectsEnabled,
       'detailedAudioDiagnosticsEnabled': detailedAudioDiagnosticsEnabled,
+      'performanceOptimizationEnabled': performanceOptimizationEnabled,
       'renderScale': renderScale,
       'screenFit': screenFit.name,
       'touchGestureMode': gestureMode.name,

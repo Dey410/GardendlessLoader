@@ -7,8 +7,8 @@ const source = fs.readFileSync(
   'utf8',
 );
 
-function run(renderScale, realRatio = 2) {
-  const display = {ratio: realRatio};
+function run(renderScale) {
+  const display = {ratio: 2};
   const window = {};
   Object.defineProperty(window, 'devicePixelRatio', {
     configurable: true,
@@ -24,12 +24,21 @@ function run(renderScale, realRatio = 2) {
   const {window, display} = run(0.75);
   assert.equal(window.devicePixelRatio, 1.5);
   display.ratio = 3;
-  assert.equal(window.devicePixelRatio, 2.25, 'the scale follows ratio changes');
+  assert.equal(window.devicePixelRatio, 1.5, 'a 3x screen scales from the 2x cap');
+  display.ratio = 1;
+  assert.equal(window.devicePixelRatio, 0.75, 'the scale follows ratio changes');
 }
 
-for (const scale of [null, undefined, 0, -1, '1']) {
+for (const scale of [null, undefined, 0, 1, -1, '1']) {
   const {window} = run(scale);
   assert.equal(window.devicePixelRatio, 2, `scale ${String(scale)} leaves the ratio`);
+}
+
+for (const desc of [{value: 3}, {get: () => 3, configurable: false}]) {
+  const window = {__gardendlessHost: {config: {renderScale: 0.5}}};
+  Object.defineProperty(window, 'devicePixelRatio', desc);
+  vm.runInNewContext(source, {window});
+  assert.equal(window.devicePixelRatio, 3);
 }
 
 console.log('render_scale.js checks passed');

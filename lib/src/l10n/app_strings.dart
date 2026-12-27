@@ -249,11 +249,17 @@ class AppStrings {
         'Presses A about every 3 seconds in play; skipped while paused, in '
             'the background or typing',
       );
+  String get performanceOptimization => _t('性能优化', 'Performance optimization');
+  String get performanceOptimizationSubtitle => _t(
+        '可能改变画面效果，连点跳过对白时语音可能稍迟。关闭后重启游戏可恢复',
+        'Visuals may change. Skipping ahead may delay speech. '
+            'Turn off and restart to restore.',
+      );
   String get renderResolution => _t('渲染分辨率', 'Render resolution');
   String get renderResolutionSubtitle => _t(
-        '屏幕原生分辨率的百分比，越低越省显存，画面也越模糊',
-        "A share of the screen's native resolution; lower uses less GPU "
-            'memory and looks softer',
+        '调低可减少显存占用，画面可能变模糊。实际效果因设备和游戏版本而异',
+        'Lower settings can save GPU memory but may soften the picture. '
+            'Results vary by device and game version.',
       );
   String renderResolutionLabel(RenderResolution resolution) =>
       switch (resolution) {
