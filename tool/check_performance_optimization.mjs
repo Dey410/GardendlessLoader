@@ -28,7 +28,7 @@ const pass = () => ({
 });
 
 function world({optimize = true, code = simulated, change} = {}) {
-  const listeners = new Map(), events = new Map(), logs = [], buffer = {};
+  const listeners = new Map(), events = new Map(), logs = [], messages = [], buffer = {};
   let timer = null;
   const target = {
     addEventListener: (type, cb) => listeners.set(type, cb),
@@ -99,7 +99,10 @@ function world({optimize = true, code = simulated, change} = {}) {
     ...target, cc,
     __gardendlessHost: {
       config: {performanceOptimizationEnabled: optimize, hasGpNext: true, gpNextCompatible: true},
-      invoke: async (command, {args}) => { logs.push([command, args.event, args.context.state]); },
+      invoke: async (command, {args}) => {
+        logs.push([command, args.event, args.context.state]);
+        messages.push(args.message);
+      },
     },
     gpNext: {mods: {status: () => []}, status: () => ({packs: [], errors: []})},
     System: {
@@ -123,7 +126,7 @@ function world({optimize = true, code = simulated, change} = {}) {
       }
     },
     settle() { w.advance(2000); },
-    window, cc, batcher, proto, Display, Batcher, logs,
+    window, cc, batcher, proto, Display, Batcher, logs, messages,
     state: () => window.__gardendlessRendering?.state,
     tick: () => timer?.(),
     fire(type, arg) {
@@ -368,7 +371,7 @@ for (const change of [
   w => { w.tex.image.decRef = () => assert.fail('foreign image method'); },
   w => { w.deps.get(w.tex._uuid).push('other'); }, w => { Object.freeze(w.deps.get(w.tex._uuid)); },
   w => { w.window.gpNext.mods.status = () => [{}]; },
-  w => { w.window.gpNext.status = () => ({packs: [{meta: {}}], errors: []}); },
+  w => { w.window.gpNext.status = () => ({packs: [{meta: {js: {}}}], errors: []}); },
   w => { w.manager.fail = true; },
   w => { w.manager._free = () => assert.fail('foreign cleanup'); },
   w => { w.cc.ImageAsset.prototype.destroy = () => assert.fail('foreign destruction'); },
@@ -391,27 +394,18 @@ for (const event of ['webglcontextlost', 'pagehide']) {
   assert.equal(w.releases.length, 0, 'a pending sweep must be cancelled');
 }
 
-// GP reports empty patches and edits on fresh installations too.
-{
-  const blank = {
-    contentDigest: '6b4a732c1fb6f9a72454c36888622037f9e9964a67d44fcac7417083a966b9db',
-    loaded: [], registered: [], errors: [], warnings: [],
-  };
-  for (const field of ['singleFile', 'editsPack']) {
-    for (const [extra, expected] of [
-      [{}, 1], [{contentDigest: 'other'}, 0], [{registered: ['Level:a']}, 0],
-      [{loaded: ['a']}, 0], [{errors: ['a']}, 0], [{warnings: ['a']}, 0],
-    ]) {
-      const w = imageWorld(v => {
-        v.window.gpNext.status = () => ({
-          packs: [], errors: [], editsCount: 0,
-          singleFile: blank, editsPack: blank, [field]: {...blank, ...extra},
-        });
-      });
-      w.settle();
-      assert.equal(w.releases.length, expected, field + JSON.stringify(extra));
-    }
-  }
+// Mods without scripts keep every optimization, and the log says what ran.
+for (const [macro, images] of [[false, 'active'], [true, 'skipped']]) {
+  const w = imageWorld(v => {
+    v.cc.macro.CLEANUP_IMAGE_CACHE = macro;
+    v.window.gpNext.status = () => ({
+      packs: [{meta: {js: null}}], errors: [], editsCount: 1, editsPack: {registered: ['Level:a']},
+    });
+  });
+  w.settle();
+  assert.equal(w.releases.length, macro ? 0 : 1);
+  assert.deepEqual(w.messages, ['waiting', images].map(
+    (value) => `Performance optimization: active, images ${value}, dialogue unsupported`));
 }
 
 // Only fixture signatures are substituted. Exercise the actual splash/menu
@@ -474,7 +468,7 @@ function speechWorld(change, optimize = true) {
     window.System.get = id => modules[id.split('/').pop()] ?? get(id);
     const marks = ['gp-next:local-sync:end', 'gp-next:candidate:end', 'gp-next:data-apply:end',
       'gp-next:save-backup:end', 'cocos-game-init-complete', 'first-scene-launched']
-      .map(name => ({name, details: {required: false}}));
+      .map(name => ({name, details: {}}));
     window.__PVZGE_LITE_RUNTIME__ = {edition: 'lite'};
     window.__PVZGE_STARTUP_TIMELINE__ = {version: 1, marks};
     window.__TAURI_INTERNALS__ = {};
@@ -485,7 +479,6 @@ function speechWorld(change, optimize = true) {
 }
 
 for (const change of [
-  w => { w.marks[3].details.required = true; },
   w => { w.marks.push({name: 'gp-next:js-import-startup:start'}); },
   w => { w.marks.pop(); },
   w => { w.cc.AudioSource.prototype._syncPlayer = () => {}; },

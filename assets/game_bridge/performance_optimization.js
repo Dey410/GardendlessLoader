@@ -18,18 +18,29 @@
   let intact;
   let inBattle = false;
   const undo = [];
+  const parts = {images: "unsupported", dialogue: "unsupported"};
   Object.defineProperty(window, "__gardendlessRendering", {
     value: Object.freeze({get state() { return state; }})
   });
 
-  // Lets a bug report show whether the optimization was running.
+  // Lets a bug report show which optimizations were running. "active" alone
+  // covers drawing. Images and dialogue are checked, and logged, separately.
   function report(value) {
+    const active = value === "active";
     try {
       host.invoke("host:log", {args: {
         event: "render_optimization", level: "INFO", outcome: "observed",
-        message: "Performance optimization: " + value, context: {state: value}
+        message: "Performance optimization: " + value +
+          (active ? ", images " + parts.images + ", dialogue " + parts.dialogue : ""),
+        context: active ? {state: value, ...parts} : {state: value}
       }}).catch(function () {});
     } catch (_) { /* Logging must not change how the game draws. */ }
+  }
+
+  function note(part, value) {
+    if (parts[part] === value) return;
+    parts[part] = value;
+    if (state === "active") report(state);
   }
 
   function stop(reason) {
@@ -87,6 +98,8 @@
     return hash >>> 0;
   }
 
+  // Mods without scripts only carry JSON data. They cannot add images or audio,
+  // so they keep every optimization. trim() still checks each image itself.
   function scriptFree(full) {
     if (window.__GE_PLUS__) return false;
     if (!config.hasGpNext) return !window.gpNext;
@@ -98,23 +111,6 @@
     const status = gp.status();
     return Array.isArray(status?.packs) && !status.packs.some(p => p?.meta?.js) &&
       Array.isArray(status.errors) && !status.errors.length;
-  }
-
-  // Fresh GP installations may expose the two built-in, empty snapshots.
-  function emptyOverride(pack) {
-    return pack == null || (
-      pack.contentDigest === "6b4a732c1fb6f9a72454c36888622037f9e9964a67d44fcac7417083a966b9db" &&
-      ["loaded", "registered", "errors", "warnings"].every(
-        key => Array.isArray(pack[key]) && pack[key].length === 0
-      )
-    );
-  }
-
-  function stockAssets() {
-    if (!config.hasGpNext) return true;
-    const status = window.gpNext.status();
-    return status.packs.length === 0 && !status.editsCount &&
-      emptyOverride(status.singleFile) && emptyOverride(status.editsPack);
   }
 
   const program = "../res/effects/highLight|sprite-vs:vert|sprite-fs:frag";
@@ -184,7 +180,7 @@
         !matches(get, 69, 0x1daeedf9) || !matches(dec, 119, 0x3120f24a) ||
         !matches(add, 35, 0xfe5e17a0) || !matches(release, 180, 0x18fd47ce)) return;
     const idPattern = /^(?:[a-f0-9]{9}|[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/;
-    let failed = false;
+    let failed = false, released = 0;
     function trim(t) {
       if (Object.getPrototypeOf(t) !== T.prototype || !valid(t, true) || !t.loaded || !(t.refCount > 0) ||
           !t.isCompressed || t._assignImage !== assign || t.getGFXTexture !== gpu ||
@@ -225,6 +221,7 @@
       refs.pop();
       try {
         image.decRef();
+        released += data.byteLength;
       } catch (error) {
         if (valid(image, true) && assets.get(id) === image && refs.length === 0) {
           if (image.refCount === 0) image.addRef();
@@ -243,13 +240,19 @@
             deps.getDeps !== get || manager.tryRelease !== release || manager._free !== free ||
             cc.assetManager !== am || am.assets !== assets ||
             director.root?.device?.gl?.isContextLost?.() !== false) return;
-        if (!stockAssets()) return;
         assets.forEach(t => {
           if (t instanceof T) trim(t);
         });
       } catch (_) {
         failed = true;
+        note("images", "failed");
       }
+    }
+    // Log what was actually released, not what was attempted.
+    function settle() {
+      sweep();
+      if (failed || state !== "active" || document.hidden || director.isPaused?.()) return;
+      note("images", released ? "active" : "skipped");
     }
     function cancel() {
       clearTimeout(first);
@@ -261,13 +264,14 @@
       const name = director.getScene()?.name;
       if (name !== "mainScene" && name !== "inGameScene") return;
       first = setTimeout(sweep, 350);
-      late = setTimeout(sweep, 2000);
+      late = setTimeout(settle, 2000);
     }
     director.on(sceneEvent, schedule);
     undo.push(function () {
       cancel();
       director.off(sceneEvent, schedule);
     });
+    parts.images = "waiting";
     schedule();
   }
 
@@ -631,8 +635,9 @@
     let index = 0;
     for (const mark of timeline.marks) {
       if (typeof mark?.name !== "string" || mark.name.startsWith("gp-next:js-import-startup:") ||
-          (mark.name.startsWith("gp-next:runtime-activate:") && mark.details?.hasScripts !== false) ||
-          (mark.name === "gp-next:save-backup:end" && mark.details?.required !== false)) return false;
+          (mark.name.startsWith("gp-next:runtime-activate:") && mark.details?.hasScripts !== false)) {
+        return false;
+      }
       if (mark.name === order[index]) index++;
     }
     return index === order.length && (!window.gpNext?.mods?.status || scriptFree(false));
@@ -854,6 +859,7 @@
       detach();
       if (watching) cc.director.off(event, upcoming);
       watching = false;
+      if (parts.dialogue === "active") note("dialogue", "restored");
       if (state === "closed" || state === "context-lost") {
         queued.clear();
         waiting.clear();
@@ -862,12 +868,13 @@
       for (const id of waiting.keys()) queued.add(id);
       pump();
     }
+    // True while some lines are still waiting for the dialogue to reach them.
     function ready() {
-      if (!waiting.size) return;
-      if (!stockAssets() || !event) return restore();
+      if (!waiting.size) return false;
       watching = true;
       cc.director.on(event, upcoming);
       upcoming();
+      return watching;
     }
     handlers[".m4a"] = download;
     undo.push(restore);
@@ -907,7 +914,8 @@
       state = "active";
       // The image optimization must never be a prerequisite for drawing.
       try { scheduleImageCleanup(cc); } catch (_) {}
-      try { dialogue?.ready?.(); } catch (_) { dialogue?.restore?.(); }
+      try { if (dialogue?.ready?.()) parts.dialogue = "active"; }
+      catch (_) { dialogue?.restore?.(); }
       report(state);
       canvas = document.getElementById("GameCanvas");
       canvas?.addEventListener("webglcontextlost", onContextLost);
