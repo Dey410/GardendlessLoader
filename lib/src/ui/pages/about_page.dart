@@ -17,11 +17,13 @@ class AboutPage extends StatelessWidget {
     required this.controller,
     required this.actions,
     required this.compact,
+    required this.bottomInset,
   });
 
   final AppController controller;
   final LauncherActions actions;
   final bool compact;
+  final double bottomInset;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,7 @@ class AboutPage extends StatelessWidget {
       // Its own key, so it keeps its own scroll offset instead of the one
       // another tab saved at the same place in the tree.
       key: const PageStorageKey<String>('about-page'),
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.only(bottom: bottomInset),
       children: [
         _LoaderCard(controller: controller, actions: actions, compact: compact),
         SizedBox(height: gap),
@@ -164,13 +166,28 @@ class _LoaderCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 if (update != null)
-                  GardenButton(
-                    key: const ValueKey('about-view-release'),
-                    label: strings.viewGithubRelease,
-                    icon: Icons.download_rounded,
-                    tone: GardenButtonTone.primary,
-                    compact: true,
-                    onPressed: () => actions.openRelease(update),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      GardenButton(
+                        key: const ValueKey('about-cloud-drive'),
+                        label: strings.cloudDriveDownload(
+                          controller.links.loaderCloudDrive,
+                        ),
+                        icon: Icons.download_rounded,
+                        tone: GardenButtonTone.primary,
+                        compact: true,
+                        onPressed: () =>
+                            actions.openUrl(controller.links.loaderCloudDrive),
+                      ),
+                      GardenButton(
+                        key: const ValueKey('about-view-release'),
+                        label: strings.viewGithubRelease,
+                        compact: true,
+                        onPressed: () => actions.openRelease(update),
+                      ),
+                    ],
                   )
                 else
                   GardenButton(
@@ -565,7 +582,7 @@ class _LinksGroup extends StatelessWidget {
         appReleasesUrl,
       ),
       (
-        strings.cloudDriveDownload,
+        strings.cloudDriveDownload(links.gameCloudDrive),
         const Icon(Icons.cloud_download_outlined),
         links.gameCloudDrive,
       ),

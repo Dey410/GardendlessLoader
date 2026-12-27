@@ -11,6 +11,7 @@ const gamePackagesUrl =
     'https://github.com/Dey410/extract-pvzge-gpnext/releases/latest'; // 移动端优化包的 GitHub Release
 const cloudDriveUrl =
     'https://pan.quark.cn/s/c3da839ca8b1?pwd=qLBU'; // 网盘地址，加载器更新与游戏资源下载默认共用
+const quarkDriveHost = 'pan.quark.cn'; // 夸克网盘域名，用于显示网盘名称和图标
 const bilibiliHomeUrl = 'https://space.bilibili.com/523667580'; // B站主页地址
 const appIssuesUrl =
     'https://github.com/Dey410/GardendlessLoader/issues'; // 加载器问题反馈

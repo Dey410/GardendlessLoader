@@ -50,6 +50,10 @@ class _HomePageState extends State<HomePage> {
   int _iconTaps = 0;
   DateTime? _lastIconTap;
 
+  /// Whether any of the home art is still on screen; the sidebar blurs only
+  /// then, so scrolling the other pages never pays for the glass.
+  bool _artVisible = true;
+
   AppController get _controller => widget.controller;
 
   late final SensorHousingService _sensorHousing =
@@ -157,6 +161,7 @@ class _HomePageState extends State<HomePage> {
                               ? Duration.zero
                               : GardenMotion.panel,
                           curve: GardenMotion.easeOut,
+                          onEnd: _onArtFaded,
                           child: KeyArtBackdrop(
                             key: const ValueKey('play-backdrop'),
                             contentLeft: _Sidebar.widthFor(
@@ -222,6 +227,8 @@ class _HomePageState extends State<HomePage> {
     final padding = _effectiveInsets(context);
     final reduced = GardenMotionScope.reduced(context);
     final gutter = compact ? 20.0 : 32.0;
+    // Pages scroll to the screen edge and end with this much space.
+    final bottomInset = padding.bottom + (compact ? 12.0 : 20.0);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -232,6 +239,7 @@ class _HomePageState extends State<HomePage> {
           leftInset: padding.left,
           camera: camera,
           topInset: padding.top,
+          glass: _artVisible,
           onSelected: _navigate,
           onIconTap: _onIconTap,
         ),
@@ -241,7 +249,7 @@ class _HomePageState extends State<HomePage> {
               gutter,
               compact ? 14 : 24,
               padding.right + gutter,
-              padding.bottom + (compact ? 12 : 20),
+              0,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -252,7 +260,7 @@ class _HomePageState extends State<HomePage> {
                   compact: compact,
                   onOpenAnnouncement: _openAnnouncement,
                 ),
-                SizedBox(height: compact ? 14 : 24),
+                SizedBox(height: compact ? 12 : 22),
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: reduced ? Duration.zero : GardenMotion.quick,
@@ -264,7 +272,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                     child: KeyedSubtree(
                       key: ValueKey(_destination),
-                      child: _buildPage(compact),
+                      child: _buildPage(compact, bottomInset),
                     ),
                   ),
                 ),
@@ -276,44 +284,64 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildPage(bool compact) {
+  Widget _buildPage(bool compact, double bottomInset) {
     return switch (_destination) {
-      LauncherDestination.game => PlayPage(
-          controller: _controller,
-          actions: _actions,
-          compact: compact,
+      LauncherDestination.game => Padding(
+          padding: EdgeInsets.only(bottom: bottomInset),
+          child: PlayPage(
+            controller: _controller,
+            actions: _actions,
+            compact: compact,
+          ),
         ),
       LauncherDestination.resources => ResourcesPage(
           controller: _controller,
           actions: _actions,
           compact: compact,
+          bottomInset: bottomInset,
           detailsExpanded: _importDetailsExpanded,
         ),
-      LauncherDestination.logs => LogsPage(
-          controller: _controller,
-          actions: _actions,
-          compact: compact,
+      LauncherDestination.logs => Padding(
+          padding: EdgeInsets.only(bottom: bottomInset),
+          child: LogsPage(
+            controller: _controller,
+            actions: _actions,
+            compact: compact,
+          ),
         ),
       LauncherDestination.settings => SettingsPage(
           controller: _controller,
           actions: _actions,
           compact: compact,
+          bottomInset: bottomInset,
         ),
       LauncherDestination.about => AboutPage(
           controller: _controller,
           actions: _actions,
           compact: compact,
+          bottomInset: bottomInset,
         ),
     };
   }
 
   void _navigate(LauncherDestination destination) {
     if (destination == _destination) return;
-    setState(() => _destination = destination);
+    setState(() {
+      _destination = destination;
+      if (destination == LauncherDestination.game) _artVisible = true;
+    });
     if (destination == LauncherDestination.logs) {
       _controller.markGameErrorsSeen();
       unawaited(_controller.refreshLogs());
     }
+  }
+
+  void _onArtFaded() {
+    // With reduced motion the fade ends while this page is still building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _destination == LauncherDestination.game) return;
+      setState(() => _artVisible = false);
+    });
   }
 
   void _syncImportDetails(ImportPhase phase) {
@@ -692,6 +720,7 @@ class _Sidebar extends StatelessWidget {
     required this.selected,
     required this.compact,
     required this.leftInset,
+    required this.glass,
     required this.onSelected,
     required this.onIconTap,
     this.camera,
@@ -702,6 +731,9 @@ class _Sidebar extends StatelessWidget {
   final LauncherDestination selected;
   final bool compact;
   final double leftInset;
+
+  /// Blurs what lies underneath; off where that is only a plain colour.
+  final bool glass;
   final ValueChanged<LauncherDestination> onSelected;
   final VoidCallback onIconTap;
 
@@ -724,6 +756,7 @@ class _Sidebar extends StatelessWidget {
     return math.max(rail, camera.right);
   }
 
+  static const double _sidePadding = 8;
   static const double _itemSpacing = 4;
   static const double _minItemHeight = 44;
   static const double _tightGap = 8;
@@ -755,15 +788,16 @@ class _Sidebar extends StatelessWidget {
     return ClipRect(
       key: const ValueKey('launcher-navigation-rail'),
       child: BackdropFilter(
+        enabled: glass,
         filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
         child: Container(
           width:
               widthFor(leftInset: leftInset, compact: compact, camera: camera),
           padding: EdgeInsets.fromLTRB(
-            (camera == null ? leftInset : 0) + 10,
+            (camera == null ? leftInset : 0) + _sidePadding,
             (compact ? 14 : 24) +
                 (camera == null ? 0 : math.max(0.0, camera!.bottom - topInset)),
-            10,
+            _sidePadding,
             compact ? 12 : 20,
           ),
           decoration: BoxDecoration(
@@ -903,7 +937,6 @@ class _SidebarItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.garden;
-    final color = selected ? palette.ink : palette.inkMuted;
     return Semantics(
       selected: selected,
       child: Pressable(
@@ -914,7 +947,15 @@ class _SidebarItem extends StatelessWidget {
         child: Container(
           height: height,
           decoration: BoxDecoration(
-            color: selected ? palette.surfaceMuted : Colors.transparent,
+            // Opaque, so it stays readable over the home art.
+            color: selected
+                ? Color.alphaBlend(
+                    palette.accent.withValues(
+                      alpha: palette.isDark ? 0.18 : 0.13,
+                    ),
+                    palette.surface,
+                  )
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Stack(
@@ -926,21 +967,21 @@ class _SidebarItem extends StatelessWidget {
                   Icon(
                     selected ? destination.selectedIcon : destination.icon,
                     size: 21,
-                    color: color,
+                    color: selected ? palette.accent : palette.inkMuted,
                   ),
                   const SizedBox(height: 4),
                   // One line, shrunk to fit: "Resources" is wider than the
                   // compact rail.
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
                         destination.label(context.strings),
                         maxLines: 1,
                         style: TextStyle(
-                          color: color,
-                          fontSize: 11.5,
+                          color: selected ? palette.ink : palette.inkMuted,
+                          fontSize: compact ? 11 : 11.5,
                           fontWeight:
                               selected ? FontWeight.w600 : FontWeight.w500,
                         ),
@@ -950,7 +991,7 @@ class _SidebarItem extends StatelessWidget {
                 ],
               ),
               if (badge != null)
-                Positioned(top: 8, right: compact ? 12 : 16, child: badge!),
+                Positioned(top: 8, right: compact ? 7 : 14, child: badge!),
             ],
           ),
         ),
@@ -993,46 +1034,60 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.garden;
+    final strings = context.strings;
+    final checking = controller.updateCheckInProgress;
+    // The home page names the game itself, over the art.
+    final onArt = destination == LauncherDestination.game;
     return SizedBox(
       height: 40,
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
           children: [
             Expanded(
-              child: Text(
-                destination.label(context.strings),
-                key: const ValueKey('page-title'),
-                style: GardenType.title(compact ? 24 : 28, color: palette.ink),
-              ),
+              child: onArt
+                  ? const SizedBox.shrink()
+                  : Text(
+                      destination.label(strings),
+                      key: const ValueKey('page-title'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GardenType.title(
+                        compact ? 24 : 28,
+                        color: palette.ink,
+                      ),
+                    ),
             ),
             // The game version lives on the home and resources pages; the
-            // top bar only carries the loader's own version.
-            if (constraints.maxWidth >= 520) ...[
-              Text(
-                context.strings.loaderVersion(controller.currentAppVersion),
-                key: const ValueKey('app-version-pill'),
-                style: TextStyle(color: palette.inkMuted, fontSize: 12.5),
-              ),
-              const SizedBox(width: 16),
-            ],
-            GardenIconButton(
+            // top bar only carries the loader's own version, in the button
+            // that checks for a newer one.
+            _TopBarButton(
               key: const ValueKey('check-updates-button'),
-              icon: Icons.refresh_rounded,
-              tooltip: controller.updateCheckInProgress
-                  ? context.strings.checking
-                  : context.strings.checkForUpdates,
-              onPressed: controller.updateCheckInProgress
-                  ? null
-                  : () => controller.checkForUpdates(),
+              tooltip: checking ? strings.checking : strings.checkForUpdates,
+              onTap: checking ? null : () => controller.checkForUpdates(),
+              label: constraints.maxWidth >= 520
+                  ? strings.loaderVersion(controller.currentAppVersion)
+                  : null,
+              icon: checking
+                  ? const ProgressRing(value: null, size: 16, stroke: 2)
+                  : Icon(
+                      Icons.refresh_rounded,
+                      size: 18,
+                      color: palette.inkMuted,
+                    ),
             ),
+            const SizedBox(width: 8),
             Stack(
               clipBehavior: Clip.none,
               children: [
-                GardenIconButton(
+                _TopBarButton(
                   key: const ValueKey('announcement-button'),
-                  icon: Icons.campaign_outlined,
-                  tooltip: context.strings.announcement,
-                  onPressed: onOpenAnnouncement,
+                  tooltip: strings.announcement,
+                  onTap: onOpenAnnouncement,
+                  icon: Icon(
+                    Icons.campaign_outlined,
+                    size: 20,
+                    color: palette.inkMuted,
+                  ),
                 ),
                 if (controller.hasUnseenAnnouncement)
                   const Positioned(
@@ -1042,6 +1097,64 @@ class _TopBar extends StatelessWidget {
                   ),
               ],
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A top bar control on its own plate, so it reads the same over the home
+/// art as on a plain page.
+class _TopBarButton extends StatelessWidget {
+  const _TopBarButton({
+    super.key,
+    required this.tooltip,
+    required this.onTap,
+    required this.icon,
+    this.label,
+  });
+
+  final String tooltip;
+  final VoidCallback? onTap;
+  final Widget icon;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.garden;
+    final label = this.label;
+    return Pressable(
+      onTap: onTap,
+      tooltip: tooltip,
+      semanticLabel: tooltip,
+      scale: 0.95,
+      child: Container(
+        height: 40,
+        constraints: const BoxConstraints(minWidth: 40),
+        padding: EdgeInsets.symmetric(horizontal: label == null ? 0 : 12),
+        decoration: BoxDecoration(
+          color: palette.surface.withValues(alpha: 0.88),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: palette.border),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (label != null) ...[
+              Text(
+                label,
+                key: const ValueKey('app-version-pill'),
+                style: TextStyle(
+                  color: palette.inkMuted,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            icon,
           ],
         ),
       ),

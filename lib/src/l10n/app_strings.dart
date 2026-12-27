@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../constants.dart';
 import '../game_host/game_host.dart';
 import '../models.dart';
 import '../services/app_settings_store.dart';
@@ -179,7 +180,12 @@ class AppStrings {
   String get currentLabel => _t('当前', 'Current');
   String get latestStable => _t('最新稳定版', 'Latest stable');
   String get githubDownload => _t('GitHub 下载', 'GitHub download');
-  String get cloudDriveDownload => _t('网盘下载', 'Cloud drive download');
+
+  /// Names the drive behind [url], which the announcement file can replace.
+  String cloudDriveDownload(String url) =>
+      Uri.tryParse(url)?.host == quarkDriveHost
+          ? _t('夸克网盘下载', 'Quark Drive')
+          : _t('网盘下载', 'Cloud drive download');
   List<String> get downloadNotes => isChinese
       ? const [
           'GitHub 下载是官方渠道，但部分地区可能无法访问。',
@@ -226,7 +232,6 @@ class AppStrings {
   // Settings page: loader.
   String loaderUpdateTitle(String version) =>
       _t('加载器有新版本 v$version', 'GardendlessLoader v$version is out');
-  String get cloudDriveUpdate => _t('网盘更新', 'Update from cloud drive');
   String get viewGithubRelease => _t('查看 GitHub Release', 'GitHub release');
 
   // Settings page: the game column.

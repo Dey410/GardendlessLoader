@@ -16,6 +16,7 @@ class TwoColumn extends StatelessWidget {
     this.rightFlex = 1,
     this.gap = 16,
     this.breakpoint = 560,
+    this.bottomInset = 0,
   });
 
   final List<Widget> left;
@@ -25,21 +26,32 @@ class TwoColumn extends StatelessWidget {
   final double gap;
   final double breakpoint;
 
+  /// Space after the last card, so it can scroll clear of the screen edge.
+  final double bottomInset;
+
   @override
   Widget build(BuildContext context) {
+    final padding = EdgeInsets.only(bottom: bottomInset);
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth < breakpoint) {
           return ListView(
+            padding: padding,
             children: [...left, SizedBox(height: gap), ...right],
           );
         }
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(flex: leftFlex, child: ListView(children: left)),
+            Expanded(
+              flex: leftFlex,
+              child: ListView(padding: padding, children: left),
+            ),
             SizedBox(width: gap),
-            Expanded(flex: rightFlex, child: ListView(children: right)),
+            Expanded(
+              flex: rightFlex,
+              child: ListView(padding: padding, children: right),
+            ),
           ],
         );
       },
@@ -211,9 +223,11 @@ class GardenButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.leading,
+    this.trailingIcon,
     this.tone = GardenButtonTone.secondary,
     this.busy = false,
     this.compact = false,
+    this.large = false,
     this.tooltip,
     this.autofocus = false,
   });
@@ -224,9 +238,15 @@ class GardenButton extends StatelessWidget {
 
   /// Custom leading glyph (e.g. a brand icon) when [icon] does not fit.
   final Widget? leading;
+
+  /// Follows the label, for an arrow that points onward.
+  final IconData? trailingIcon;
   final GardenButtonTone tone;
   final bool busy;
   final bool compact;
+
+  /// The one action a whole page is about.
+  final bool large;
   final String? tooltip;
   final bool autofocus;
 
@@ -256,8 +276,11 @@ class GardenButton extends StatelessWidget {
           palette.border,
         ),
     };
-    final height = compact ? 36.0 : 44.0;
-    final fontSize = compact ? 13.0 : 14.0;
+    final (double height, double fontSize, double inset, double radius) = large
+        ? (54, 16, 26, 14)
+        : compact
+            ? (40, 13, 14, 10)
+            : (44, 14, 18, 10);
     return Pressable(
       onTap: enabled ? onPressed : null,
       semanticLabel: label,
@@ -268,10 +291,10 @@ class GardenButton extends StatelessWidget {
         opacity: enabled || busy ? 1 : 0.4,
         child: Container(
           height: height,
-          padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 18),
+          padding: EdgeInsets.symmetric(horizontal: inset),
           decoration: BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(radius),
             border: Border.all(color: border),
           ),
           child: Row(
@@ -285,7 +308,7 @@ class GardenButton extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2, color: fg),
                 )
               else if (icon != null)
-                Icon(icon, size: fontSize + 3, color: fg)
+                Icon(icon, size: fontSize + (large ? 8 : 3), color: fg)
               else if (leading != null)
                 IconTheme.merge(
                   data: IconThemeData(size: fontSize + 2, color: fg),
@@ -305,6 +328,10 @@ class GardenButton extends StatelessWidget {
                   ),
                 ),
               ),
+              if (trailingIcon != null) ...[
+                const SizedBox(width: 7),
+                Icon(trailingIcon, size: fontSize + 3, color: fg),
+              ],
             ],
           ),
         ),
@@ -319,28 +346,36 @@ class GardenIconButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
-    this.size = 36,
+    this.busy = false,
   });
+
+  static const double _size = 40;
 
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
-  final double size;
+
+  /// Shows progress in place of the icon and ignores taps.
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.garden;
     return Pressable(
-      onTap: onPressed,
+      onTap: busy ? null : onPressed,
       tooltip: tooltip,
       semanticLabel: tooltip,
       scale: 0.92,
       child: AnimatedOpacity(
         duration: GardenMotion.quick,
-        opacity: onPressed == null ? 0.4 : 1,
+        opacity: onPressed == null && !busy ? 0.4 : 1,
         child: SizedBox.square(
-          dimension: math.max(size, 36),
-          child: Icon(icon, size: 18, color: palette.inkMuted),
+          dimension: _size,
+          child: Center(
+            child: busy
+                ? const ProgressRing(value: null, size: 16, stroke: 2)
+                : Icon(icon, size: 19, color: palette.inkMuted),
+          ),
         ),
       ),
     );
@@ -396,19 +431,22 @@ class Metric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.garden;
+    final style = GardenType.title(18, color: palette.ink).copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            value,
-            maxLines: 1,
-            style: GardenType.title(18, color: palette.ink).copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+        // A full line even when a long value shrinks to fit, so the captions
+        // in a row stay level.
+        SizedBox(
+          height: MediaQuery.textScalerOf(context).scale(style.fontSize!) *
+              style.height!,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.bottomLeft,
+            child: Text(value, maxLines: 1, style: style),
           ),
         ),
         const SizedBox(height: 3),
@@ -423,21 +461,43 @@ class Metric extends StatelessWidget {
   }
 }
 
+/// Metrics in one line, or in pairs where a line would squeeze them.
 class MetricRow extends StatelessWidget {
   const MetricRow({super.key, required this.metrics});
 
   final List<Metric> metrics;
 
+  static const double _minWidth = 92;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < metrics.length; i++) ...[
-          if (i > 0) const SizedBox(width: 16),
-          Expanded(child: metrics[i]),
-        ],
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final perRow = constraints.maxWidth < metrics.length * _minWidth
+            ? math.min(2, metrics.length)
+            : metrics.length;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var start = 0; start < metrics.length; start += perRow) ...[
+              if (start > 0) const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = start; i < start + perRow; i++) ...[
+                    if (i > start) const SizedBox(width: 16),
+                    Expanded(
+                      child: i < metrics.length
+                          ? metrics[i]
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -486,7 +546,8 @@ class InfoRow extends StatelessWidget {
           Flexible(
             flex: 0,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 88),
+              // Fits the longest label, so the values line up.
+              constraints: const BoxConstraints(minWidth: 96),
               child: Text(
                 label,
                 style: TextStyle(color: palette.inkMuted, fontSize: 13),
@@ -560,8 +621,6 @@ class SwitchRow extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: palette.inkMuted,
                         fontSize: 12.5,
@@ -575,8 +634,13 @@ class SwitchRow extends StatelessWidget {
               // The row takes focus and toggles; a second stop on the
               // switch would only repeat it.
               ExcludeFocus(
-                child:
-                    Switch(key: switchKey, value: value, onChanged: onChanged),
+                child: Switch(
+                  key: switchKey,
+                  value: value,
+                  onChanged: onChanged,
+                  // Ends on the same line as the controls and dividers.
+                  padding: EdgeInsets.zero,
+                ),
               ),
             ],
           ),
@@ -609,7 +673,7 @@ class GardenSegmented<T> extends StatelessWidget {
     final index = values.indexOf(selected).clamp(0, values.length - 1);
     final reduced = GardenMotionScope.reduced(context);
     return Container(
-      height: 36,
+      height: 40,
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: palette.surfaceMuted,

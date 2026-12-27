@@ -182,11 +182,12 @@ class _KeyArtPainter extends CustomPainter {
     final bg = palette.background;
     final rect = Offset.zero & size;
     final dark = palette.isDark;
-    // A light overall dim keeps the art legible; the heavy fades sit only
-    // where text lives: under the top bar and behind the bottom title row.
+    // A slight overall dim settles the art into the theme; the heavy fades
+    // sit only where text lives, behind the bottom title row. The top bar's
+    // controls carry their own plates.
     canvas.drawRect(
       rect,
-      Paint()..color = bg.withValues(alpha: dark ? 0.22 : 0.18),
+      Paint()..color = bg.withValues(alpha: dark ? 0.12 : 0.04),
     );
     canvas.drawRect(
       rect,
@@ -195,26 +196,29 @@ class _KeyArtPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            bg.withValues(alpha: dark ? 0.7 : 0.88),
+            bg.withValues(alpha: dark ? 0.35 : 0.2),
             bg.withValues(alpha: 0),
             bg.withValues(alpha: 0),
-            bg.withValues(alpha: dark ? 0.82 : 0.86),
+            bg.withValues(alpha: 0.86),
             bg.withValues(alpha: 0.97),
           ],
-          stops: const [0, 0.2, 0.5, 0.82, 1],
+          stops: const [0, 0.2, 0.52, 0.82, 1],
         ).createShader(rect),
     );
-    // Only over the content area: the frosted sidebar already tints what
-    // lies beneath it.
+    // A second fade from the corner the title sits in, leaving the rest of
+    // the art clear. Only over the content area: the frosted sidebar already
+    // tints what lies beneath it.
     canvas.drawRect(
       content,
       Paint()
         ..shader = LinearGradient(
+          begin: Alignment.bottomLeft,
+          end: Alignment.topRight,
           colors: [
-            bg.withValues(alpha: 0.55),
+            bg.withValues(alpha: 0.8),
             bg.withValues(alpha: 0),
           ],
-          stops: const [0, 0.4],
+          stops: const [0.1, 0.5],
         ).createShader(content),
     );
   }

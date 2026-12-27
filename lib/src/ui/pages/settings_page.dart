@@ -19,11 +19,13 @@ class SettingsPage extends StatelessWidget {
     required this.controller,
     required this.actions,
     required this.compact,
+    required this.bottomInset,
   });
 
   final AppController controller;
   final LauncherActions actions;
   final bool compact;
+  final double bottomInset;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +54,7 @@ class SettingsPage extends StatelessWidget {
       builder: (context, constraints) {
         final twoColumns = constraints.maxWidth >= 720;
         return ListView(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: EdgeInsets.only(bottom: bottomInset),
           children: [
             if (update != null) ...[
               _UpdateBanner(
@@ -544,7 +546,9 @@ class _UpdateBanner extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     GardenButton(
-                      label: strings.cloudDriveUpdate,
+                      label: strings.cloudDriveDownload(
+                        controller.links.loaderCloudDrive,
+                      ),
                       icon: Icons.download_rounded,
                       tone: GardenButtonTone.primary,
                       compact: true,
@@ -716,6 +720,17 @@ class _ThemePicker extends StatefulWidget {
 }
 
 class _ThemePickerState extends State<_ThemePicker> {
+  static const _swatchSpacing = 8.0;
+
+  /// Few enough swatches per line that the last line is not left with one or
+  /// two of them.
+  static double _gridWidth(double available, int count) {
+    const step = _ThemeSwatch.size + _swatchSpacing;
+    final most = ((available + _swatchSpacing) / step).floor().clamp(1, count);
+    final lines = (count / most).ceil();
+    return (count / lines).ceil() * step - _swatchSpacing;
+  }
+
   /// The swatch described below the grid; null is Auto.
   late LauncherTheme? _shown =
       LauncherTheme.byId(widget.controller.pickedLauncherTheme);
@@ -752,57 +767,63 @@ class _ThemePickerState extends State<_ThemePicker> {
     };
     final garden =
         palette.isDark ? GardenPalette.dark.accent : GardenPalette.light.accent;
+    final swatches = [
+      _ThemeSwatch(
+        key: const ValueKey('launcher-theme-auto'),
+        label: strings.autoTheme,
+        color: palette.surfaceMuted,
+        selected: picked == null,
+        onTap: () => _tap(null),
+        child: Icon(
+          Icons.auto_awesome_rounded,
+          size: 18,
+          color: palette.inkMuted,
+        ),
+      ),
+      for (final theme in LauncherTheme.all)
+        if (theme.unlockedIn(journal))
+          _ThemeSwatch(
+            key: ValueKey('launcher-theme-${theme.id}'),
+            label: strings.inGame(theme.name),
+            color: Color(
+              (palette.isDark ? theme.accentDark : theme.accent) ??
+                  garden.toARGB32(),
+            ),
+            selected: picked == theme.id,
+            onTap: () => _tap(theme),
+            child: Text(
+              theme.badge ?? '',
+              style: const TextStyle(fontSize: 17, height: 1),
+            ),
+          )
+        else
+          _ThemeSwatch(
+            key: ValueKey('launcher-theme-${theme.id}'),
+            label: strings.inGame(theme.name),
+            color: Color(
+              (palette.isDark ? theme.accentDark : theme.accent)!,
+            ).withValues(alpha: 0.22),
+            selected: false,
+            onTap: () => _tap(theme),
+            child: Icon(
+              Icons.lock_rounded,
+              size: 15,
+              color: palette.inkMuted,
+            ),
+          ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _ThemeSwatch(
-              key: const ValueKey('launcher-theme-auto'),
-              label: strings.autoTheme,
-              color: palette.surfaceMuted,
-              selected: picked == null,
-              onTap: () => _tap(null),
-              child: Icon(
-                Icons.auto_awesome_rounded,
-                size: 18,
-                color: palette.inkMuted,
-              ),
+        LayoutBuilder(
+          builder: (context, constraints) => SizedBox(
+            width: _gridWidth(constraints.maxWidth, swatches.length),
+            child: Wrap(
+              spacing: _swatchSpacing,
+              runSpacing: _swatchSpacing,
+              children: swatches,
             ),
-            for (final theme in LauncherTheme.all)
-              if (theme.unlockedIn(journal))
-                _ThemeSwatch(
-                  key: ValueKey('launcher-theme-${theme.id}'),
-                  label: strings.inGame(theme.name),
-                  color: Color(
-                    (palette.isDark ? theme.accentDark : theme.accent) ??
-                        garden.toARGB32(),
-                  ),
-                  selected: picked == theme.id,
-                  onTap: () => _tap(theme),
-                  child: Text(
-                    theme.badge ?? '',
-                    style: const TextStyle(fontSize: 17, height: 1),
-                  ),
-                )
-              else
-                _ThemeSwatch(
-                  key: ValueKey('launcher-theme-${theme.id}'),
-                  label: strings.inGame(theme.name),
-                  color: Color(
-                    (palette.isDark ? theme.accentDark : theme.accent)!,
-                  ).withValues(alpha: 0.22),
-                  selected: false,
-                  onTap: () => _tap(theme),
-                  child: Icon(
-                    Icons.lock_rounded,
-                    size: 15,
-                    color: palette.inkMuted,
-                  ),
-                ),
-          ],
+          ),
         ),
         const SizedBox(height: 10),
         Text(
@@ -829,6 +850,8 @@ class _ThemeSwatch extends StatelessWidget {
     required this.child,
   });
 
+  static const double size = 42;
+
   final String label;
   final Color color;
   final bool selected;
@@ -844,8 +867,8 @@ class _ThemeSwatch extends StatelessWidget {
       tooltip: label,
       scale: 0.92,
       child: Container(
-        width: 42,
-        height: 42,
+        width: size,
+        height: size,
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
