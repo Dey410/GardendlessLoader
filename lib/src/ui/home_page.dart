@@ -138,8 +138,11 @@ class _HomePageState extends State<HomePage> {
                       constraints.maxHeight - insets.top,
                     ),
                   );
-                  final camera =
-                      _leadingCornerCamera(constraints.biggest, compact);
+                  final camera = _leadingCornerCamera(
+                    constraints.biggest,
+                    insets.left,
+                    compact,
+                  );
                   return Stack(
                     children: [
                       // The art covers only the content area: the sidebar
@@ -195,11 +198,15 @@ class _HomePageState extends State<HomePage> {
   /// only that corner instead of giving up the whole safe-area width down
   /// the screen. A landscape notch or Dynamic Island crosses the middle of
   /// the edge and keeps the plain safe-area layout.
-  Rect? _leadingCornerCamera(Size view, bool compact) {
+  Rect? _leadingCornerCamera(Size view, double leftInset, bool compact) {
     final rail = _Sidebar.railWidthFor(compact);
     Rect? camera;
     for (final region in _sensorHousing.reservedRegions) {
       if (region.left >= rail) continue;
+      // Not a corner: an iPad also reports what the system draws over the
+      // app, even a strip wider than the screen. Reaching past it would take
+      // more width than the safe-area layout, which already clears it.
+      if (region.right > leftInset + rail) continue;
       if (region.bottom >= view.height / 2) return null;
       camera = camera?.expandToInclude(region) ?? region;
     }

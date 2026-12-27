@@ -185,9 +185,10 @@ import WebKit
     }
   }
 
-  /// Display areas the system reserves for cameras (iOS 27.1+), in the
-  /// launcher view's points. The launcher keeps a top-corner camera such as
-  /// the iPhone Duo outer screen's clear of its navigation rail.
+  /// Areas a camera or a system element such as iPad window controls covers
+  /// (iOS 27.1+), in the launcher view's points. The launcher keeps a
+  /// top-corner camera such as the iPhone Duo outer screen's clear of its
+  /// navigation rail and leaves the rest to the safe area.
   private func currentReservedRegions() -> [[String: Double]] {
     guard #available(iOS 27.1, *), let view = launcherView else { return [] }
     return view.reservedRegions(kind: .occlusion).filter(\.isActive).map { region in
