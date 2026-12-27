@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../constants.dart';
 import '../game_host/game_host.dart';
 import '../models.dart';
 import '../services/app_settings_store.dart';
@@ -179,7 +180,12 @@ class AppStrings {
   String get currentLabel => _t('当前', 'Current');
   String get latestStable => _t('最新稳定版', 'Latest stable');
   String get githubDownload => _t('GitHub 下载', 'GitHub download');
-  String get cloudDriveDownload => _t('网盘下载', 'Cloud drive download');
+
+  /// Names the drive behind [url], which the announcement file can replace.
+  String cloudDriveDownload(String url) =>
+      Uri.tryParse(url)?.host == quarkDriveHost
+          ? _t('夸克网盘下载', 'Quark Drive')
+          : _t('网盘下载', 'Cloud drive download');
   List<String> get downloadNotes => isChinese
       ? const [
           'GitHub 下载是官方渠道，但部分地区可能无法访问。',
@@ -226,7 +232,6 @@ class AppStrings {
   // Settings page: loader.
   String loaderUpdateTitle(String version) =>
       _t('加载器有新版本 v$version', 'GardendlessLoader v$version is out');
-  String get cloudDriveUpdate => _t('网盘更新', 'Update from cloud drive');
   String get viewGithubRelease => _t('查看 GitHub Release', 'GitHub release');
 
   // Settings page: the game column.
@@ -249,11 +254,17 @@ class AppStrings {
         'Presses A about every 3 seconds in play; skipped while paused, in '
             'the background or typing',
       );
+  String get performanceOptimization => _t('性能优化', 'Performance optimization');
+  String get performanceOptimizationSubtitle => _t(
+        '可能改变画面效果，连点跳过对白时语音可能稍迟。关闭后重启游戏可恢复',
+        'Visuals may change. Skipping ahead may delay speech. '
+            'Turn off and restart to restore.',
+      );
   String get renderResolution => _t('渲染分辨率', 'Render resolution');
   String get renderResolutionSubtitle => _t(
-        '屏幕原生分辨率的百分比，越低越省显存，画面也越模糊',
-        "A share of the screen's native resolution; lower uses less GPU "
-            'memory and looks softer',
+        '调低可减少显存占用，画面可能变模糊。实际效果因设备和游戏版本而异',
+        'Lower settings can save GPU memory but may soften the picture. '
+            'Results vary by device and game version.',
       );
   String renderResolutionLabel(RenderResolution resolution) =>
       switch (resolution) {

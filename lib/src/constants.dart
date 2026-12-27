@@ -11,6 +11,7 @@ const gamePackagesUrl =
     'https://github.com/Dey410/extract-pvzge-gpnext/releases/latest'; // 移动端优化包的 GitHub Release
 const cloudDriveUrl =
     'https://pan.quark.cn/s/c3da839ca8b1?pwd=qLBU'; // 网盘地址，加载器更新与游戏资源下载默认共用
+const quarkDriveHost = 'pan.quark.cn'; // 夸克网盘域名，用于显示网盘名称和图标
 const bilibiliHomeUrl = 'https://space.bilibili.com/523667580'; // B站主页地址
 const appIssuesUrl =
     'https://github.com/Dey410/GardendlessLoader/issues'; // 加载器问题反馈
@@ -31,7 +32,7 @@ const remoteAboutContentUrl =
     'https://raw.githubusercontent.com/Dey410/GardendlessLoader/main/about_content.json'; // 远程关于内容 URL
 const appIconAsset = 'tool/generated_icons/app_icon_master.png'; // 应用图标
 const resourceFolderName = 'GardendlessLoader'; // 资源文件夹名称
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.9.1');
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.9.2');
 const announcementTimeout = Duration(seconds: 3); //公告请求超时时间
 const announcementMaxBytes = 32 * 1024; //公告请求最大响应体大小，32KB应该足够了
 const aboutContentTimeout = Duration(seconds: 3); //关于内容请求超时时间

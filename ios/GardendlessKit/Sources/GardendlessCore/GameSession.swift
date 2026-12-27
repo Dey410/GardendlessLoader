@@ -39,6 +39,7 @@ public struct GameSession: Codable, Equatable {
   /// haptic_effects.js vibrates with the game's big sound effects.
   public let hapticEffectsEnabled: Bool
   public let detailedAudioDiagnosticsEnabled: Bool
+  public let performanceOptimizationEnabled: Bool
   /// Share of the device pixel ratio the game canvas renders at; nil keeps
   /// the device's own ratio.
   public let renderScale: Double?
@@ -69,6 +70,7 @@ public struct GameSession: Codable, Equatable {
     autoCollectSunEnabled: Bool,
     hapticEffectsEnabled: Bool = false,
     detailedAudioDiagnosticsEnabled: Bool = false,
+    performanceOptimizationEnabled: Bool = false,
     renderScale: Double? = nil,
     screenFit: GameScreenFit = .balanced,
     gestureMode: GameGestureMode = .simulated,
@@ -90,6 +92,7 @@ public struct GameSession: Codable, Equatable {
     self.autoCollectSunEnabled = autoCollectSunEnabled
     self.hapticEffectsEnabled = hapticEffectsEnabled
     self.detailedAudioDiagnosticsEnabled = detailedAudioDiagnosticsEnabled
+    self.performanceOptimizationEnabled = performanceOptimizationEnabled
     self.renderScale = renderScale
     self.screenFit = screenFit
     self.gestureMode = gestureMode
@@ -125,6 +128,9 @@ public enum GameSessionDecoder {
     if let renderScale, renderScale <= 0 {
       throw GameError.failed(.invalidSession, "Invalid render scale")
     }
+    // Flutter bridges both numbers and booleans through NSNumber. Only an
+    // explicit boolean true enables new rendering behaviour for a session.
+    let performanceOptimization = json["performanceOptimizationEnabled"] as? NSNumber
     guard let screenFit = GameScreenFit(
       rawValue: json["screenFit"] as? String ?? GameScreenFit.balanced.rawValue
     ) else {
@@ -154,6 +160,9 @@ public enum GameSessionDecoder {
       hapticEffectsEnabled: json["hapticEffectsEnabled"] as? Bool ?? false,
       detailedAudioDiagnosticsEnabled:
         json["detailedAudioDiagnosticsEnabled"] as? Bool ?? false,
+      performanceOptimizationEnabled: performanceOptimization.map {
+        CFGetTypeID($0) == CFBooleanGetTypeID() && $0.boolValue
+      } ?? false,
       renderScale: renderScale,
       screenFit: screenFit,
       gestureMode: gestureMode,

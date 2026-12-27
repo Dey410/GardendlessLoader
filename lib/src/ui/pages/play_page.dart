@@ -151,25 +151,33 @@ class _Hero extends StatelessWidget {
     final report = controller.lastGameReport;
     final event = controller.gameEvent;
     final details = <String>[
-      if (ready) strings.gameVersionLabel(controller.currentGameVersion),
-      if (ready)
-        !controller.hasGpNext
-            ? strings.standardWeb
-            : controller.gpNextCompatible
-                ? 'GP-Next ${controller.gpNextVersion ?? ''}'.trim()
-                : strings.gpNextIncompatibleShort,
-      controller.gameHostPlatform.nativeHostName,
+      strings.gameVersionLabel(controller.currentGameVersion),
+      !controller.hasGpNext
+          ? strings.standardWeb
+          : controller.gpNextCompatible
+              ? 'GP-Next ${controller.gpNextVersion ?? ''}'.trim()
+              : strings.gpNextIncompatibleShort,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        StatusLabel(
+        // On its own plate: this line sits highest, where the art is still
+        // bright.
+        Container(
           key: const ValueKey('game-readiness-chip'),
-          label: ready ? strings.resourcesReady : strings.resourcesNeeded,
-          color: ready ? palette.accent : palette.warning,
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+          decoration: BoxDecoration(
+            color: palette.surface.withValues(alpha: 0.88),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: palette.border),
+          ),
+          child: StatusLabel(
+            label: ready ? strings.resourcesReady : strings.resourcesNeeded,
+            color: ready ? palette.accent : palette.warning,
+          ),
         ),
-        SizedBox(height: compact ? 12 : 16),
+        SizedBox(height: compact ? 10 : 14),
         Text(
           ready
               ? displayGameTitle(controller.detectedTitle)
@@ -178,10 +186,15 @@ class _Hero extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: GardenType.title(compact ? 34 : 46, color: palette.ink),
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: compact ? 6 : 10),
         Text(
           ready ? details.join('  ·  ') : strings.importToPlayHint,
-          style: TextStyle(color: palette.inkMuted, fontSize: 14, height: 1.5),
+          style: TextStyle(
+            color: palette.ink,
+            fontSize: compact ? 14 : 15,
+            fontWeight: FontWeight.w500,
+            height: 1.5,
+          ),
         ),
         if (ready && lastPlayedAt != null)
           Text(
@@ -189,7 +202,7 @@ class _Hero extends StatelessWidget {
             '  ·  ${strings.totalPlayed(Duration(milliseconds: journal.totalPlayMs))}',
             key: const ValueKey('last-played'),
             style:
-                TextStyle(color: palette.inkFaint, fontSize: 13, height: 1.5),
+                TextStyle(color: palette.inkMuted, fontSize: 13, height: 1.5),
           ),
         // The game's own event today, in its words.
         if (event != null)
@@ -338,6 +351,7 @@ class _ActionBar extends StatelessWidget {
             label: launching ? strings.starting : strings.startGame,
             icon: Icons.play_arrow_rounded,
             tone: GardenButtonTone.primary,
+            large: true,
             busy: launching,
             onPressed: onLaunch,
           )
@@ -345,8 +359,9 @@ class _ActionBar extends StatelessWidget {
           GardenButton(
             key: const ValueKey('go-import-button'),
             label: strings.goToImport,
-            icon: Icons.arrow_forward_rounded,
+            trailingIcon: Icons.arrow_forward_rounded,
             tone: GardenButtonTone.primary,
+            large: true,
             onPressed: onImport,
           ),
       ],

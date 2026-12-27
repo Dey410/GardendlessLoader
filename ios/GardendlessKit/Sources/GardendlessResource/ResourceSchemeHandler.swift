@@ -29,7 +29,8 @@ public final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
   private var audioCache: [String: CachedAudio] = [:]
   private var audioCacheBytes = 0
   private var audioCacheClock: UInt64 = 0
-  private var loadingAudioPaths = Set<String>()
+  private var audioCacheGeneration: UInt64 = 0
+  private var loadingAudioPaths: [String: UInt64] = [:]
 
   public init(
     sandbox: PathSandbox,
@@ -49,6 +50,19 @@ public final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
     audio.qualityOfService = .userInitiated
     audio.maxConcurrentOperationCount = configuration.audioQueueConcurrency
     audioQueue = audio
+  }
+
+  /// Drop only file bytes owned by the cache. In-flight responses retain their
+  /// own Data. Reads already underway may finish but cannot refill this cache.
+  public func discardCachedAudio() {
+    var stale: [String: CachedAudio] = [:]
+    audioCacheCondition.lock()
+    audioCacheGeneration &+= 1
+    swap(&stale, &audioCache)
+    audioCacheBytes = 0
+    audioCacheCondition.unlock()
+    // Release potentially mapped files outside the cache lock.
+    stale.removeAll()
   }
 
   public func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
@@ -110,7 +124,10 @@ public final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
 
     do {
       if isCacheableAudioPath(relativePath) {
-        switch try loadAudio(relativePath, identifier: identifier) {
+        switch try loadAudio(
+          relativePath, identifier: identifier,
+          method: method, request: task.request
+        ) {
         case let .cached(entry):
           serve(
             task,
@@ -253,7 +270,9 @@ public final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
       }
 
       if let cachedData {
-        let body = cachedData.subdata(in: Int(start)..<(Int(end) + 1))
+        let body = responseLength == length
+          ? cachedData
+          : cachedData.subdata(in: Int(start)..<(Int(end) + 1))
         guard sendData(task, identifier: identifier, data: body) else { return }
         finishTask(task, identifier: identifier)
         return
@@ -289,10 +308,12 @@ public final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
 
   private func loadAudio(
     _ relativePath: String,
-    identifier: ObjectIdentifier
+    identifier: ObjectIdentifier,
+    method: String,
+    request: URLRequest
   ) throws -> AudioLoadResult {
     audioCacheCondition.lock()
-    while loadingAudioPaths.contains(relativePath) {
+    while loadingAudioPaths[relativePath] != nil {
       if let entry = cachedAudioEntryLocked(relativePath) {
         audioCacheCondition.unlock()
         return .cached(entry)
@@ -306,7 +327,7 @@ public final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
       audioCacheCondition.unlock()
       return .cached(entry)
     }
-    loadingAudioPaths.insert(relativePath)
+    loadingAudioPaths[relativePath] = audioCacheGeneration
     audioCacheCondition.unlock()
 
     do {
@@ -315,7 +336,12 @@ public final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
         return .notFound
       }
       let properties = try sandbox.fileProperties(file)
-      guard properties.length <= Int64(ResourceConstants.smallAudioByteLimit) else {
+      // No full-file read or cache insertion for a cold HEAD, 304 or 416.
+      // Use the normal metadata path to keep MIME sniffing and response codes.
+      let validRange = taskRangeIsValid(request, length: properties.length)
+      guard method == "GET", validRange,
+            request.value(forHTTPHeaderField: "If-None-Match") != properties.etag,
+            properties.length <= Int64(ResourceConstants.smallAudioByteLimit) else {
         let metadata = try ResourceMetadata.make(
           file: file,
           relativePath: relativePath,
@@ -329,6 +355,9 @@ public final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
         return .cancelled
       }
       let data = try Data(contentsOf: file, options: [.mappedIfSafe])
+      guard Int64(data.count) == properties.length else {
+        throw GameError.failed(.resourceReadFailed, "Audio resource changed during read")
+      }
       let entry = CachedAudioEntry(
         data: data,
         totalLength: properties.length,
@@ -346,9 +375,16 @@ public final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
     }
   }
 
+  private func taskRangeIsValid(_ request: URLRequest, length: Int64) -> Bool {
+    guard let value = request.value(forHTTPHeaderField: "Range") else { return true }
+    return parseRange(value, length: length) != nil
+  }
+
   private func finishAudioLoad(_ relativePath: String, entry: CachedAudioEntry?) {
     audioCacheCondition.lock()
-    if let entry {
+    let generation = loadingAudioPaths.removeValue(forKey: relativePath)
+    if let entry, generation == audioCacheGeneration,
+       entry.data.count <= configuration.audioCacheByteLimit {
       audioCacheClock &+= 1
       audioCache[relativePath] = CachedAudio(
         entry: entry,
@@ -357,7 +393,6 @@ public final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
       audioCacheBytes += entry.data.count
       evictAudioCacheLocked()
     }
-    loadingAudioPaths.remove(relativePath)
     audioCacheCondition.broadcast()
     audioCacheCondition.unlock()
   }

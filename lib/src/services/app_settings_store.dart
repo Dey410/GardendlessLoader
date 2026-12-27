@@ -29,8 +29,7 @@ enum LanguagePreference {
   }
 }
 
-/// Renders the game at a share of the device's native resolution; a lower
-/// share shrinks the game canvas and its GPU memory at the cost of sharpness.
+/// A lower scale can reduce GPU memory use at the cost of sharpness.
 enum RenderResolution {
   full(null),
   medium(0.75),
@@ -38,7 +37,7 @@ enum RenderResolution {
 
   const RenderResolution(this.scale);
 
-  /// Share of the device pixel ratio the game renders at; null is native.
+  /// The requested canvas scale. Null leaves the game's default unchanged.
   final double? scale;
 
   /// The next lower resolution; null at the lowest.
@@ -57,6 +56,7 @@ class AppSettings {
   const AppSettings({
     this.watermarkEnabled = true,
     this.quickLaunchEnabled = false,
+    this.performanceOptimizationEnabled = true,
     this.renderResolution = RenderResolution.full,
     this.screenFit = ScreenFit.balanced,
     this.gestureMode = GestureMode.simulated,
@@ -77,6 +77,9 @@ class AppSettings {
     return AppSettings(
       watermarkEnabled: json['watermarkEnabled'] as bool? ?? true,
       quickLaunchEnabled: json['quickLaunchEnabled'] as bool? ?? false,
+      performanceOptimizationEnabled:
+          !json.containsKey('performanceOptimizationEnabled') ||
+              json['performanceOptimizationEnabled'] == true,
       renderResolution: RenderResolution.fromName(json['renderResolution']),
       screenFit: ScreenFit.fromName(json['screenFit']),
       gestureMode: GestureMode.fromName(json['gestureMode']),
@@ -101,6 +104,9 @@ class AppSettings {
 
   /// Opens the game directly on a cold start instead of the launcher.
   final bool quickLaunchEnabled;
+
+  /// Player preference, retained even for an incompatible game package.
+  final bool performanceOptimizationEnabled;
   final RenderResolution renderResolution;
   final ScreenFit screenFit;
 
@@ -141,6 +147,7 @@ class AppSettings {
   AppSettings copyWith({
     bool? watermarkEnabled,
     bool? quickLaunchEnabled,
+    bool? performanceOptimizationEnabled,
     RenderResolution? renderResolution,
     ScreenFit? screenFit,
     GestureMode? gestureMode,
@@ -159,6 +166,8 @@ class AppSettings {
     return AppSettings(
       watermarkEnabled: watermarkEnabled ?? this.watermarkEnabled,
       quickLaunchEnabled: quickLaunchEnabled ?? this.quickLaunchEnabled,
+      performanceOptimizationEnabled:
+          performanceOptimizationEnabled ?? this.performanceOptimizationEnabled,
       renderResolution: renderResolution ?? this.renderResolution,
       screenFit: screenFit ?? this.screenFit,
       gestureMode: gestureMode ?? this.gestureMode,
@@ -183,6 +192,7 @@ class AppSettings {
   Map<String, Object?> toJson() => <String, Object?>{
         'watermarkEnabled': watermarkEnabled,
         'quickLaunchEnabled': quickLaunchEnabled,
+        'performanceOptimizationEnabled': performanceOptimizationEnabled,
         'renderResolution': renderResolution.name,
         'screenFit': screenFit.name,
         'gestureMode': gestureMode.name,

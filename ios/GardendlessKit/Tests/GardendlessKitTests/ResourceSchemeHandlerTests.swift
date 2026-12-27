@@ -126,6 +126,55 @@ final class ResourceSchemeHandlerTests: XCTestCase {
     XCTAssertEqual(repeated.dataCallbackCount, 1)
   }
 
+  func testDiscardKeepsAnInFlightResponseAndReloadsLaterRequests() throws {
+    let handler = try makeHandler()
+    let webView = WKWebView()
+    let url = "gardendless-game://localhost/genuine.mp3"
+    let file = root.appendingPathComponent("genuine.mp3")
+    let original = try Data(contentsOf: file)
+    let task = FakeSchemeTask(request: request(url: url))
+    task.onResponse = { handler.discardCachedAudio() }
+    handler.webView(webView, start: task)
+    wait(for: [task.finished], timeout: 3)
+    XCTAssertNil(task.failure)
+    XCTAssertEqual(task.body, original)
+    let replacement = Data("ID3replacement".utf8)
+    try replacement.write(to: file, options: .atomic)
+    let reloaded = try perform(handler, url: url)
+    XCTAssertEqual(reloaded.body, replacement)
+    handler.discardCachedAudio()
+    handler.discardCachedAudio()
+    try FileManager.default.removeItem(at: file)
+    XCTAssertEqual(try perform(handler, url: url).statusCode, 404)
+  }
+
+  func testBodylessAudioMissDoesNotCacheFileData() throws {
+    let url = "gardendless-game://localhost/mislabeled.mp3"
+    let file = root.appendingPathComponent("mislabeled.mp3")
+    let original = try Data(contentsOf: file)
+    for scenario in ["HEAD", "304", "416"] {
+      let handler = try makeHandler()
+      try original.write(to: file, options: .atomic)
+      switch scenario {
+      case "HEAD":
+        let head = try perform(handler, url: url, method: "HEAD")
+        XCTAssertEqual(head.statusCode, 200)
+        XCTAssertTrue(head.body.isEmpty)
+        XCTAssertEqual(head.headers["content-type"], "audio/mp4")
+      case "304":
+        let tag = try PathSandbox(root: root).fileProperties(file).etag
+        let cached = try perform(handler, url: url, headers: ["If-None-Match": tag])
+        XCTAssertEqual(cached.statusCode, 304)
+        XCTAssertTrue(cached.body.isEmpty)
+      default:
+        let invalid = try perform(handler, url: url, headers: ["Range": "bytes=9999-"])
+        XCTAssertEqual(invalid.statusCode, 416)
+      }
+      try FileManager.default.removeItem(at: file)
+      XCTAssertEqual(try perform(handler, url: url).statusCode, 404, scenario)
+    }
+  }
+
   func testStoppedAudioTaskReceivesNoFurtherCallbacks() throws {
     let handler = try makeHandler()
     let webView = WKWebView()

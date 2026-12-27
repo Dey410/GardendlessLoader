@@ -79,6 +79,9 @@ Widget linkIcon(AnnouncementLink link, {double size = 16, Color? color}) {
   if (host == 'github.com' || host.endsWith('.github.com')) {
     return FaIcon(FontAwesomeIcons.github, size: size, color: color);
   }
+  if (host == quarkDriveHost) {
+    return Icon(Icons.cloud_download_outlined, size: size, color: color);
+  }
   return Icon(Icons.open_in_new_rounded, size: size, color: color);
 }
 

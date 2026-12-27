@@ -215,7 +215,8 @@ class _StatusPanel extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: ListView(
         key: const ValueKey('log-status'),
-        padding: const EdgeInsets.all(18),
+        // The refresh button brings its own space above and beside it.
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
         children: [
           Row(
             children: [
@@ -231,10 +232,20 @@ class _StatusPanel extends StatelessWidget {
                   style: GardenType.title(15, color: palette.ink),
                 ),
               ),
+              // Lines the icon itself up with the buttons below.
+              Transform.translate(
+                offset: const Offset(10, 0),
+                child: GardenIconButton(
+                  key: const ValueKey('refresh-logs-button'),
+                  icon: Icons.sync_rounded,
+                  tooltip: strings.refreshLogs,
+                  busy: controller.logSnapshotLoading,
+                  onPressed: controller.refreshLogs,
+                ),
+              ),
             ],
           ),
           if (snapshot != null) ...[
-            const SizedBox(height: 6),
             Text(
               [
                 snapshot.persisting
@@ -283,29 +294,16 @@ class _StatusPanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: GardenButton(
-                  key: const ValueKey('refresh-logs-button'),
-                  label: strings.refreshLogs,
-                  icon: Icons.refresh_rounded,
-                  compact: true,
-                  busy: controller.logSnapshotLoading,
-                  onPressed: controller.refreshLogs,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: GardenButton(
-                  key: const ValueKey('delete-log-history-button'),
-                  label: strings.deleteHistory,
-                  tone: GardenButtonTone.danger,
-                  compact: true,
-                  onPressed: actions.deleteLogHistory,
-                ),
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: GardenButton(
+              key: const ValueKey('delete-log-history-button'),
+              label: strings.deleteHistory,
+              icon: Icons.delete_outline_rounded,
+              tone: GardenButtonTone.danger,
+              compact: true,
+              onPressed: actions.deleteLogHistory,
+            ),
           ),
           const SizedBox(height: 8),
           Divider(color: palette.border),

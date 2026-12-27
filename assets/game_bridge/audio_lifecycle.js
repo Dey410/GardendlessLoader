@@ -25,6 +25,7 @@
   const media = new Set();
   const suspendedContexts = new Set();
   const pausedMedia = new Set();
+  const attempts = new WeakMap();
   // A game's own stop overrides automatic restoration and any earlier start
   // deferred while inactive. Host suspension calls the native methods directly.
   const contextStops = new WeakMap();
@@ -32,8 +33,9 @@
   let active = true;
   let waiting = [];
 
-  function whenActive() {
-    return active ? Promise.resolve() : new Promise(resolve => waiting.push(resolve));
+  function whenActive(action) {
+    if (active) return action();
+    return new Promise(resolve => waiting.push(resolve)).then(() => whenActive(action));
   }
 
   class TrackedAudioContext extends Base {
@@ -41,7 +43,10 @@
       super(...args);
       contexts.add(this);
       this.addEventListener("statechange", () => {
-        if (this.state === "closed") contexts.delete(this);
+        if (this.state === "closed") {
+          contexts.delete(this);
+          suspendedContexts.delete(this);
+        }
       });
     }
   }
@@ -51,7 +56,9 @@
   Base.prototype.resume = function () {
     const context = this;
     const stop = contextStops.get(context);
-    return active ? nativeResume.call(context) : whenActive().then(() => {
+    if (active) return nativeResume.call(context);
+    suspendedContexts.delete(context);
+    return whenActive(() => {
       if (contextStops.get(context) === stop) return nativeResume.call(context);
     });
   };
@@ -62,22 +69,54 @@
     return nativeSuspend.call(this);
   };
 
+  // A delayed event or a rejected earlier play must not detach a replay.
+  // Listeners belong to the element. Only active or host-paused media are rooted.
+  function start(element) {
+    if (!attempts.has(element)) {
+      attempts.set(element, 0);
+      const forget = () => {
+        media.delete(element);
+        pausedMedia.delete(element);
+      };
+      element.addEventListener("ended", () => { if (element.ended) forget(); });
+      element.addEventListener("error", () => { if (element.error) forget(); });
+      element.addEventListener("emptied", () => {
+        if (element.paused && !element.readyState && !element.networkState) forget();
+      });
+      element.addEventListener("pause", () => {
+        if (element.paused) media.delete(element);
+      });
+      element.addEventListener("playing", () => {
+        if (!element.paused) media.add(element);
+      });
+    }
+    const result = nativePlay.call(element);
+    media.add(element);
+    const attempt = attempts.get(element) + 1;
+    attempts.set(element, attempt);
+    result?.then(undefined, () => {
+      if (attempts.get(element) === attempt && (element.paused || element.error)) {
+        media.delete(element);
+      }
+    });
+    return result;
+  }
+
   Media.prototype.play = function () {
     const element = this;
-    if (!media.has(element)) {
-      media.add(element);
-      element.addEventListener("emptied", () => media.delete(element));
-    }
+    if (active) return start(element);
+    pausedMedia.delete(element);
     const stop = mediaStops.get(element);
-    return active ? nativePlay.call(element) : whenActive().then(() => {
+    return whenActive(() => {
       if (mediaStops.get(element) !== stop) {
         throw new DOMException("The play() request was interrupted by pause().", "AbortError");
       }
-      return nativePlay.call(element);
+      return start(element);
     });
   };
 
   Media.prototype.pause = function () {
+    media.delete(this);
     pausedMedia.delete(this);
     mediaStops.set(this, (mediaStops.get(this) || 0) + 1);
     return nativePause.call(this);
@@ -93,7 +132,8 @@
         nativeSuspend.call(context).catch(() => {});
       });
       media.forEach(element => {
-        if (element.paused) return;
+        media.delete(element);
+        if (element.paused || element.ended || element.error) return;
         pausedMedia.add(element);
         nativePause.call(element);
       });
@@ -102,7 +142,11 @@
     waiting.splice(0).forEach(resolve => resolve());
     suspendedContexts.forEach(context => nativeResume.call(context).catch(() => {}));
     suspendedContexts.clear();
-    pausedMedia.forEach(element => nativePlay.call(element).catch(() => {}));
+    pausedMedia.forEach(element => {
+      // One discarded element must not prevent restoring the remaining media.
+      if (element.ended || element.error) return;
+      try { start(element)?.catch(() => {}); } catch (_) {}
+    });
     pausedMedia.clear();
   };
 })();

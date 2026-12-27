@@ -28,6 +28,7 @@ interface GameSessionArguments {
   autoCollectSunEnabled: boolean;
   hapticEffectsEnabled: boolean;
   detailedAudioDiagnosticsEnabled: boolean;
+  performanceOptimizationEnabled: boolean;
   renderScale: number | null;
   screenFit: string;
   touchGestureMode: string;
@@ -110,6 +111,7 @@ export class GameHostPlugin implements FlutterPlugin, AbilityAware, MethodCallHa
       autoCollectSunEnabled: call.argument('autoCollectSunEnabled') as boolean,
       hapticEffectsEnabled: (call.argument('hapticEffectsEnabled') as boolean | null) ?? false,
       detailedAudioDiagnosticsEnabled: (call.argument('detailedAudioDiagnosticsEnabled') as boolean | null) ?? false,
+      performanceOptimizationEnabled: (call.argument('performanceOptimizationEnabled') as boolean | null) === true,
       renderScale: (call.argument('renderScale') as number | null) ?? null,
       screenFit: (call.argument('screenFit') as string | null) ?? 'balanced',
       touchGestureMode: (call.argument('touchGestureMode') as string | null) ?? 'simulated',

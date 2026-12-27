@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Neutral surfaces, one accent (the green of the app icon) and two status
 /// colours. Everything else is expressed through weight, size and spacing.
+/// Every ink and status colour keeps at least 4.5:1 on the surfaces.
 class GardenPalette extends ThemeExtension<GardenPalette> {
   const GardenPalette({
     required this.brightness,
@@ -25,8 +26,8 @@ class GardenPalette extends ThemeExtension<GardenPalette> {
     surfaceMuted: Color(0xff1f2024),
     border: Color(0xff2a2b30),
     ink: Color(0xfff2f2f3),
-    inkMuted: Color(0xff9a9ba1),
-    inkFaint: Color(0xff606168),
+    inkMuted: Color(0xffa3a4aa),
+    inkFaint: Color(0xff86878e),
     accent: Color(0xff4ade80),
     onAccent: Color(0xff07210f),
     danger: Color(0xfff87171),
@@ -40,12 +41,12 @@ class GardenPalette extends ThemeExtension<GardenPalette> {
     surfaceMuted: Color(0xfff0f0f2),
     border: Color(0xffe4e4e7),
     ink: Color(0xff111113),
-    inkMuted: Color(0xff6b6b73),
-    inkFaint: Color(0xffa1a1aa),
-    accent: Color(0xff16a34a),
+    inkMuted: Color(0xff55555d),
+    inkFaint: Color(0xff6c6c75),
+    accent: Color(0xff15803d),
     onAccent: Colors.white,
     danger: Color(0xffdc2626),
-    warning: Color(0xffd97706),
+    warning: Color(0xffb45309),
   );
 
   final Brightness brightness;
@@ -75,7 +76,8 @@ class GardenPalette extends ThemeExtension<GardenPalette> {
         inkMuted: inkMuted,
         inkFaint: inkFaint,
         accent: value,
-        onAccent: value.computeLuminance() > 0.4
+        // Where dark text starts to read better than white.
+        onAccent: value.computeLuminance() > 0.2
             ? const Color(0xff111113)
             : Colors.white,
         danger: danger,
@@ -194,10 +196,15 @@ ThemeData buildGardenTheme(Brightness brightness, {Color? accent}) {
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
   );
+  final text = base.textTheme.apply(
+    bodyColor: palette.ink,
+    displayColor: palette.ink,
+  );
   return base.copyWith(
-    textTheme: base.textTheme.apply(
-      bodyColor: palette.ink,
-      displayColor: palette.ink,
+    // Every plain Text inherits this style; Material's extra tracking sets
+    // Chinese and small labels too loose.
+    textTheme: text.copyWith(
+      bodyMedium: text.bodyMedium?.copyWith(letterSpacing: 0),
     ),
     dividerTheme: DividerThemeData(color: palette.border, space: 1),
     switchTheme: SwitchThemeData(
@@ -232,6 +239,8 @@ ThemeData buildGardenTheme(Brightness brightness, {Color? accent}) {
     dialogTheme: DialogThemeData(
       backgroundColor: palette.surface,
       surfaceTintColor: Colors.transparent,
+      // Keeps lines short on a wide landscape screen.
+      constraints: const BoxConstraints(minWidth: 280, maxWidth: 520),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: palette.border),

@@ -13,10 +13,10 @@ enum SensorHousingEdge { left, right }
 /// the channel (Android, HarmonyOS) leave the value null, and the
 /// system insets are used unchanged.
 ///
-/// On iOS 27.1 and later it also reports the display areas the system
-/// reserves for cameras ([reservedRegions]), so a corner camera such as the
-/// iPhone Duo outer screen's can be avoided on its own instead of through
-/// the whole safe-area inset.
+/// On iOS 27.1 and later it also reports the display areas the system covers
+/// ([reservedRegions]), so a corner camera such as the iPhone Duo outer
+/// screen's can be avoided on its own instead of through the whole safe-area
+/// inset.
 class SensorHousingService extends ValueNotifier<SensorHousingEdge?>
     with WidgetsBindingObserver {
   SensorHousingService() : super(null);
@@ -29,8 +29,10 @@ class SensorHousingService extends ValueNotifier<SensorHousingEdge?>
   bool _regionsSupported = true;
   bool _observing = false;
 
-  /// Active camera regions in launcher points, origin top-left; empty where
-  /// the platform reports none.
+  /// Active covered regions in launcher points, origin top-left; empty where
+  /// the platform reports none. Not only cameras: an iPad reports system
+  /// elements such as window controls too, and with its margins a region can
+  /// start at a negative position or reach past the view.
   List<Rect> get reservedRegions => _reservedRegions;
 
   Future<void> start() async {

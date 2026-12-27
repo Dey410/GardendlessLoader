@@ -159,6 +159,7 @@ class GameActivity : Activity() {
     private fun buildDocumentStartScript(): String {
         val config = JSONObject()
             .put("hostAbi", 1)
+            .put("packageId", session.packageId)
             .put("platform", "android")
             .put("touchWheelCssMultiplier", -4.5)
             .put("touchGestureMode", session.gestureMode.wireName)
@@ -172,6 +173,7 @@ class GameActivity : Activity() {
             .put("autoCollectSunEnabled", session.autoCollectSunEnabled)
             .put("hapticEffectsEnabled", session.hapticEffectsEnabled)
             .put("detailedAudioDiagnosticsEnabled", session.detailedAudioDiagnosticsEnabled)
+            .put("performanceOptimizationEnabled", session.performanceOptimizationEnabled)
             .put("renderScale", session.renderScale ?: JSONObject.NULL)
             .put("gestureHint", session.gestureHint?.let { JSONArray(it) } ?: JSONObject.NULL)
             .put(
@@ -191,6 +193,7 @@ class GameActivity : Activity() {
             add("pause_on_return.js")
             add("haptic_effects.js")
             add("render_scale.js")
+            add("performance_optimization.js")
             add("export_download_patch.js")
             add("gp_next_store.js")
             add("electron_api.js")

@@ -60,6 +60,7 @@ jobs:
           node tool/check_gamepad.mjs
           node tool/check_game_feedback.mjs
           node tool/check_render_scale.mjs
+          node tool/check_performance_optimization.mjs
           node tool/check_audio_lifecycle.mjs
 
       - name: Test OHOS file protocol in memory

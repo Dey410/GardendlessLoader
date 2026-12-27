@@ -149,7 +149,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         child: Column(
                           children: [
                             SizedBox(
-                              height: 36,
+                              height: 40,
                               child: Align(
                                 alignment: Alignment.centerRight,
                                 child: _last
@@ -198,6 +198,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                           : strings.onboardingImport,
                                   icon: _last && widget.hasResource
                                       ? Icons.check_rounded
+                                      : null,
+                                  trailingIcon: _last && widget.hasResource
+                                      ? null
                                       : Icons.arrow_forward_rounded,
                                   tone: GardenButtonTone.primary,
                                   autofocus: true,
@@ -450,7 +453,7 @@ class _GetGameStep extends StatelessWidget {
     final ohos = platform == GameHostPlatform.ohos;
     final cloud = GardenButton(
       key: const ValueKey('onboarding-cloud-drive'),
-      label: strings.cloudDriveDownload,
+      label: strings.cloudDriveDownload(links.gameCloudDrive),
       icon: Icons.download_rounded,
       tone: cloudFirst ? GardenButtonTone.primary : GardenButtonTone.secondary,
       compact: true,
